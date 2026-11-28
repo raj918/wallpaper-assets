@@ -1,5 +1,5 @@
 {
-  "version": 201,
+  "version": 202,
   "categories": [
     {
       "name": "Anime",
@@ -274,7 +274,6 @@
     "Oppo": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Oppo_thumb/oppo_1.webp",
     "space": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/space_thumb/space_1.jpg",
     "winter": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/winter_thumb/1.jpg",
-    "city": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/city_thumb/city_1.jpg",
-    "Stock": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp"
+    "city": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/city_thumb/city_1.jpg"
   }
 }

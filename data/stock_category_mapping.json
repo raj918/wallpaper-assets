@@ -210,5 +210,15 @@
     "All": "iphone_1.webp",
     "Oppo": "oppo_1.webp"
   },
-  "categoryOrders": {}
+  "categoryOrders": {},
+  "featured": [
+    "iphone_1.webp",
+    "iphone_2.webp",
+    "oppo_1.webp",
+    "oppo_2.jpg",
+    "iphone_3.webp",
+    "iphone_4.jpeg",
+    "oppo_3.jpg",
+    "oppo_4.jpg"
+  ]
 }
