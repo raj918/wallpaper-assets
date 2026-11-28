@@ -22,6 +22,11 @@ const ANIME_JSON = path.join(DATA_DIR, 'anime.json');
 const ANIME_VERSION_JSON = path.join(DATA_DIR, 'anime_version.json');
 const ANIME_CATEGORIES_JSON = path.join(DATA_DIR, 'anime_categories.json');
 const ANIME_CATEGORY_MAPPING_JSON = path.join(DATA_DIR, 'anime_category_mapping.json');
+const STOCK_WALLPAPERS_JSON = path.join(DATA_DIR, 'stock_wallpapers.json');
+const STOCK_JSON = path.join(DATA_DIR, 'stock.json');
+const STOCK_VERSION_JSON = path.join(DATA_DIR, 'stock_version.json');
+const STOCK_CATEGORIES_JSON = path.join(DATA_DIR, 'stock_categories.json');
+const STOCK_CATEGORY_MAPPING_JSON = path.join(DATA_DIR, 'stock_category_mapping.json');
 const CONFIG_FILE = path.join(ROOT_DIR, 'config.json');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
@@ -109,6 +114,35 @@ app.get('/anime_categories.json', (req, res) => {
 });
 
 // Helper: Anime Categories & Mapping Management
+function getStockCategoryMapping() {
+  if (!fs.existsSync(STOCK_CATEGORY_MAPPING_JSON)) {
+    const initial = {
+      categories: ['All', 'iphone', 'Oppo'],
+      assignments: {},
+      covers: {},
+      categoryOrders: {}
+    };
+    fs.writeFileSync(STOCK_CATEGORY_MAPPING_JSON, JSON.stringify(initial, null, 2) + '\n', 'utf8');
+    return initial;
+  }
+  try {
+    const data = JSON.parse(fs.readFileSync(STOCK_CATEGORY_MAPPING_JSON, 'utf8'));
+    if (!data.categories) data.categories = ['All'];
+    if (!data.categories.includes('All')) data.categories.unshift('All');
+    if (!data.assignments) data.assignments = {};
+    if (!data.covers) data.covers = {};
+    if (!data.categoryOrders) data.categoryOrders = {};
+    return data;
+  } catch (err) {
+    return { categories: ['All'], assignments: {}, covers: {}, categoryOrders: {} };
+  }
+}
+
+function saveStockCategoryMapping(data) {
+  if (!data.categories.includes('All')) data.categories.unshift('All');
+  fs.writeFileSync(STOCK_CATEGORY_MAPPING_JSON, JSON.stringify(data, null, 2) + '\n', 'utf8');
+}
+
 function getAnimeCategoryMapping() {
   const defaults = {
     categories: ['All'],
@@ -242,7 +276,7 @@ function getAllCategories() {
   if (!fs.existsSync(IMAGES_DIR)) return [];
   const entries = fs.readdirSync(IMAGES_DIR, { withFileTypes: true });
   return entries
-    .filter(d => d.isDirectory() && !d.name.endsWith('_thumb') && !d.name.startsWith('.'))
+    .filter(d => d.isDirectory() && !d.name.endsWith('_thumb') && !d.name.startsWith('.') && d.name.toLowerCase() !== 'stock')
     .map(d => d.name)
     .sort(naturalSort);
 }
@@ -477,7 +511,128 @@ function regenerateJsonFiles(customOrder = null) {
   };
   fs.writeFileSync(ANIME_VERSION_JSON, JSON.stringify(animeVersionData, null, 2) + '\n', 'utf8');
 
-  return { wallpapers, animeWallpapers, categoriesData: categoriesJsonData, animeCategoriesData: animeCategoriesJsonData, versionData, animeVersionData };
+  // Dedicated Stock JSON generation for StockWall app (Independent Catalog)
+  const stockDir = path.join(IMAGES_DIR, 'Stock');
+  const stockThumbDir = path.join(IMAGES_DIR, 'Stock_thumb');
+  if (!fs.existsSync(stockDir)) fs.mkdirSync(stockDir, { recursive: true });
+  if (!fs.existsSync(stockThumbDir)) fs.mkdirSync(stockThumbDir, { recursive: true });
+
+  const stockMapping = getStockCategoryMapping();
+  const stockAssignments = stockMapping.assignments || {};
+  const stockCovers = stockMapping.covers || {};
+  const stockCategories = stockMapping.categories || ['All', 'iphone', 'Oppo'];
+  if (!stockCategories.includes('All')) stockCategories.unshift('All');
+
+  const stockFiles = fs.readdirSync(stockDir).filter(isImage).sort(naturalSort);
+
+  const stockWallpapers = stockFiles.map((file, idx) => {
+    const thumbFile = path.join(stockThumbDir, file);
+    if (!fs.existsSync(thumbFile)) {
+      try {
+        sharp(path.join(stockDir, file))
+          .resize({ width: cfg.thumbnailWidth || 520, withoutEnlargement: true })
+          .jpeg({ quality: 88, chromaSubsampling: '4:4:4' })
+          .toFile(thumbFile)
+          .catch(() => {});
+      } catch (e) {}
+    }
+
+    const assignedCat = stockAssignments[file] || 'All';
+    const isCatCover = stockCovers[assignedCat] === file || (assignedCat === 'All' && stockCovers['All'] === file);
+    return {
+      id: makeWallpaperId('Stock', file),
+      filename: file,
+      category: 'Stock',
+      stockCategory: assignedCat,
+      name: path.parse(file).name,
+      title: path.parse(file).name,
+      index: idx + 1,
+      isCover: isCatCover,
+      url: `${cdnBase}/Stock/${encodeURIComponent(file)}`,
+      thumb: `${cdnBase}/Stock_thumb/${encodeURIComponent(file)}${isCatCover ? '?cover=true' : ''}`,
+      localThumbUrl: `/storage/images/Stock_thumb/${encodeURIComponent(file)}`,
+      localUrl: `/storage/images/Stock/${encodeURIComponent(file)}`
+    };
+  });
+
+  fs.writeFileSync(STOCK_WALLPAPERS_JSON, JSON.stringify(stockWallpapers, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(STOCK_JSON, JSON.stringify(stockWallpapers, null, 2) + '\n', 'utf8');
+
+  // Build stock categories list with covers & counts
+  const stockCategoriesList = [];
+  stockCategories.forEach((cat, idx) => {
+    let catWallpapers;
+    if (cat === 'All') {
+      catWallpapers = stockWallpapers;
+    } else {
+      catWallpapers = stockWallpapers.filter(w => w.stockCategory === cat);
+      const catOrder = stockMapping.categoryOrders && stockMapping.categoryOrders[cat];
+      if (Array.isArray(catOrder)) {
+        const orderMap = new Map(catOrder.map((fn, i) => [fn, i]));
+        catWallpapers.sort((a, b) => {
+          const ia = orderMap.has(a.filename) ? orderMap.get(a.filename) : 999999;
+          const ib = orderMap.has(b.filename) ? orderMap.get(b.filename) : 999999;
+          return ia - ib;
+        });
+      }
+    }
+
+    let catCoverFile = stockCovers[cat];
+    if (!catCoverFile || !catWallpapers.some(w => w.filename === catCoverFile)) {
+      catCoverFile = catWallpapers.length > 0 ? catWallpapers[0].filename : null;
+      if (catCoverFile) {
+        stockCovers[cat] = catCoverFile;
+      }
+    }
+
+    const coverThumbUrl = catCoverFile
+      ? `${cdnBase}/Stock_thumb/${encodeURIComponent(catCoverFile)}`
+      : null;
+    const coverFullUrl = catCoverFile
+      ? `${cdnBase}/Stock/${encodeURIComponent(catCoverFile)}`
+      : null;
+
+    const previewFiles = catCoverFile && catWallpapers.some(w => w.filename === catCoverFile)
+      ? [catCoverFile, ...catWallpapers.map(w => w.filename).filter(f => f !== catCoverFile)].slice(0, 4)
+      : catWallpapers.map(w => w.filename).slice(0, 4);
+
+    const previews = previewFiles.map(f => `/storage/images/Stock_thumb/${encodeURIComponent(f)}`);
+
+    stockCategoriesList.push({
+      name: cat,
+      index: idx + 1,
+      count: catWallpapers.length,
+      coverFilename: catCoverFile || null,
+      coverThumbnail: coverThumbUrl,
+      coverWallpaper: coverFullUrl,
+      localCoverThumbnail: catCoverFile ? `/storage/images/Stock_thumb/${encodeURIComponent(catCoverFile)}` : null,
+      localCoverWallpaper: catCoverFile ? `/storage/images/Stock/${encodeURIComponent(catCoverFile)}` : null,
+      previews
+    });
+  });
+
+  stockMapping.covers = stockCovers;
+  saveStockCategoryMapping(stockMapping);
+
+  const stockCategoriesJsonData = {
+    version: versionData.version,
+    categories: stockCategoriesList
+  };
+  fs.writeFileSync(STOCK_CATEGORIES_JSON, JSON.stringify(stockCategoriesJsonData, null, 2) + '\n', 'utf8');
+
+  const allStockCoverFile = stockCovers['All'] || (stockWallpapers.length > 0 ? stockWallpapers[0].filename : null);
+  const stockVersionData = {
+    version: versionData.version,
+    totalWallpapers: stockWallpapers.length,
+    categoriesCount: stockCategoriesList.length,
+    category: 'Stock',
+    coverThumbnail: allStockCoverFile ? `${cdnBase}/Stock_thumb/${encodeURIComponent(allStockCoverFile)}` : null,
+    coverWallpaper: allStockCoverFile ? `${cdnBase}/Stock/${encodeURIComponent(allStockCoverFile)}` : null,
+    lastUpdated: versionData.lastUpdated
+  };
+  fs.writeFileSync(STOCK_VERSION_JSON, JSON.stringify(stockVersionData, null, 2) + '\n', 'utf8');
+
+  return { wallpapers, animeWallpapers, stockWallpapers, categoriesData: categoriesJsonData, animeCategoriesData: animeCategoriesJsonData, stockCategoriesData: stockCategoriesJsonData, versionData, animeVersionData, stockVersionData };
 }
 
 // Helper: Calculate next sequential file name for a category
@@ -1261,6 +1416,471 @@ app.post('/api/anime/upload', upload.array('files', 500), async (req, res) => {
     });
   } catch (err) {
     console.error('Anime upload error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+// ==========================================
+// STOCK WALLPAPERS API (FOR STOCK WALLPAPERS APP)
+// ==========================================
+
+// 1. Stock Wallpapers Catalog (Master Array)
+app.get(['/api/stock', '/api/stock-wallpapers', '/stock_wallpapers.json', '/stock.json'], (req, res) => {
+  try {
+    if (!fs.existsSync(STOCK_WALLPAPERS_JSON)) {
+      regenerateJsonFiles();
+    }
+    const stockWallpapers = JSON.parse(fs.readFileSync(STOCK_WALLPAPERS_JSON, 'utf8'));
+
+    if (req.query.raw === 'true' || req.query.format === 'raw') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.send(JSON.stringify(stockWallpapers));
+    }
+
+    res.json({
+      success: true,
+      count: stockWallpapers.length,
+      category: 'Stock',
+      wallpapers: stockWallpapers
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 2. Stock Version Endpoint
+app.get(['/api/stock/version', '/api/stock-version', '/stock_version.json'], (req, res) => {
+  try {
+    if (!fs.existsSync(STOCK_VERSION_JSON)) {
+      regenerateJsonFiles();
+    }
+    const versionData = JSON.parse(fs.readFileSync(STOCK_VERSION_JSON, 'utf8'));
+    res.json(versionData);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 3. Stock Categories with Covers
+app.get(['/api/stock/categories', '/stock_categories.json'], (req, res) => {
+  try {
+    if (!fs.existsSync(STOCK_CATEGORIES_JSON)) {
+      regenerateJsonFiles();
+    }
+    const categoriesData = JSON.parse(fs.readFileSync(STOCK_CATEGORIES_JSON, 'utf8'));
+    res.json(categoriesData);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 4. Create new Stock category
+app.post('/api/stock/categories', async (req, res) => {
+  try {
+    let { name } = req.body;
+    if (!name || typeof name !== 'string') {
+      return res.status(400).json({ error: 'Stock category name is required' });
+    }
+    name = name.trim();
+    if (!name) {
+      return res.status(400).json({ error: 'Category name cannot be empty' });
+    }
+
+    const mapping = getStockCategoryMapping();
+    if (mapping.categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+      return res.status(400).json({ error: 'Category already exists in Stock Studio' });
+    }
+
+    mapping.categories.push(name);
+    saveStockCategoryMapping(mapping);
+
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    res.json({
+      success: true,
+      category: name,
+      categories: stockCategoriesData.categories,
+      newVersion: versionData.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 5. Delete Stock category
+app.delete('/api/stock/category/:name', async (req, res) => {
+  try {
+    const catName = req.params.name;
+    if (!catName || catName.toLowerCase() === 'all') {
+      return res.status(400).json({ error: 'Cannot delete default "All" category' });
+    }
+
+    const mapping = getStockCategoryMapping();
+    const idx = mapping.categories.findIndex(c => c.toLowerCase() === catName.toLowerCase());
+    if (idx === -1) {
+      return res.status(404).json({ error: 'Stock category not found' });
+    }
+
+    const actualName = mapping.categories[idx];
+    mapping.categories.splice(idx, 1);
+
+    // Reassign wallpapers to All
+    for (const [file, assignedCat] of Object.entries(mapping.assignments)) {
+      if (assignedCat.toLowerCase() === actualName.toLowerCase()) {
+        mapping.assignments[file] = 'All';
+      }
+    }
+    delete mapping.covers[actualName];
+    if (mapping.categoryOrders) delete mapping.categoryOrders[actualName];
+
+    saveStockCategoryMapping(mapping);
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    res.json({
+      success: true,
+      deletedCategory: actualName,
+      categories: stockCategoriesData.categories,
+      newVersion: versionData.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 6. Get wallpapers for specific Stock category
+app.get('/api/stock/category/:name', (req, res) => {
+  try {
+    const catName = req.params.name;
+    if (!fs.existsSync(STOCK_WALLPAPERS_JSON)) {
+      regenerateJsonFiles();
+    }
+    const allStock = JSON.parse(fs.readFileSync(STOCK_WALLPAPERS_JSON, 'utf8')).map(w => {
+      const isLocal = !w.thumb.startsWith('http://') && !w.thumb.startsWith('https://');
+      const thumbUrl = isLocal ? w.thumb : `/storage/images/Stock_thumb/${encodeURIComponent(w.filename)}`;
+      const fullUrl = isLocal ? w.url : `/storage/images/Stock/${encodeURIComponent(w.filename)}`;
+      return {
+        ...w,
+        localThumbUrl: thumbUrl,
+        localUrl: fullUrl
+      };
+    });
+
+    let filtered;
+    if (!catName || catName.toLowerCase() === 'all') {
+      filtered = allStock;
+    } else {
+      filtered = allStock.filter(w => w.stockCategory && w.stockCategory.toLowerCase() === catName.toLowerCase());
+      const mapping = getStockCategoryMapping();
+      const catOrder = mapping.categoryOrders && (mapping.categoryOrders[catName] || mapping.categoryOrders[Object.keys(mapping.categoryOrders).find(k => k.toLowerCase() === catName.toLowerCase())]);
+      if (Array.isArray(catOrder)) {
+        const orderMap = new Map(catOrder.map((fn, i) => [fn, i]));
+        filtered.sort((a, b) => {
+          const ia = orderMap.has(a.filename) ? orderMap.get(a.filename) : 999999;
+          const ib = orderMap.has(b.filename) ? orderMap.get(b.filename) : 999999;
+          return ia - ib;
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      category: catName,
+      count: filtered.length,
+      wallpapers: filtered
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 7. Transfer multi-selected wallpapers to a stock brand category
+app.post('/api/stock/wallpapers/transfer', async (req, res) => {
+  try {
+    const { filenames, targetCategory } = req.body;
+    if (!Array.isArray(filenames) || filenames.length === 0) {
+      return res.status(400).json({ error: 'filenames array is required' });
+    }
+    if (!targetCategory || typeof targetCategory !== 'string') {
+      return res.status(400).json({ error: 'targetCategory string is required' });
+    }
+
+    const trimmedTarget = targetCategory.trim();
+    const mapping = getStockCategoryMapping();
+
+    if (!mapping.categories.some(c => c.toLowerCase() === trimmedTarget.toLowerCase())) {
+      mapping.categories.push(trimmedTarget);
+    }
+
+    const matchedCat = mapping.categories.find(c => c.toLowerCase() === trimmedTarget.toLowerCase()) || trimmedTarget;
+
+    filenames.forEach(fn => {
+      mapping.assignments[fn] = matchedCat;
+    });
+
+    if (!mapping.covers[matchedCat] && filenames.length > 0) {
+      mapping.covers[matchedCat] = filenames[0];
+    }
+
+    saveStockCategoryMapping(mapping);
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    res.json({
+      success: true,
+      transferredCount: filenames.length,
+      targetCategory: matchedCat,
+      categories: stockCategoriesData.categories,
+      newVersion: versionData.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 8. Remove wallpapers from a specific stock category
+app.post('/api/stock/wallpapers/remove', async (req, res) => {
+  try {
+    const { filenames, category } = req.body;
+    if (!Array.isArray(filenames) || filenames.length === 0) {
+      return res.status(400).json({ error: 'filenames array is required' });
+    }
+
+    const mapping = getStockCategoryMapping();
+    const trimmedCat = (category || '').trim();
+
+    filenames.forEach(fn => {
+      if (trimmedCat && mapping.assignments[fn] && mapping.assignments[fn].toLowerCase() === trimmedCat.toLowerCase()) {
+        mapping.assignments[fn] = 'All';
+      } else if (!trimmedCat) {
+        mapping.assignments[fn] = 'All';
+      }
+    });
+
+    if (trimmedCat && mapping.covers[trimmedCat] && filenames.includes(mapping.covers[trimmedCat])) {
+      delete mapping.covers[trimmedCat];
+    }
+
+    saveStockCategoryMapping(mapping);
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    res.json({
+      success: true,
+      removedCount: filenames.length,
+      category: trimmedCat || 'All',
+      categories: stockCategoriesData.categories,
+      newVersion: versionData.version
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 9. Reorder wallpapers within a stock brand category
+app.post('/api/stock/wallpapers/reorder', async (req, res) => {
+  try {
+    const { category, filenames } = req.body;
+    if (!category || !Array.isArray(filenames)) {
+      return res.status(400).json({ error: 'Category and filenames array are required' });
+    }
+
+    const { catDir } = ensureCategoryDirs('Stock');
+    const existingFiles = fs.readdirSync(catDir).filter(isImage);
+    const validFilenames = filenames.filter(f => existingFiles.includes(f));
+
+    if (category.toLowerCase() === 'all') {
+      const unmentioned = existingFiles.filter(f => !validFilenames.includes(f)).sort(naturalSort);
+      const fullOrdered = [...validFilenames, ...unmentioned];
+      const catPrefix = 'stock';
+
+      const tempRenames = [];
+      const timestamp = Date.now();
+      fullOrdered.forEach((oldName, idx) => {
+        const ext = path.extname(oldName).toLowerCase();
+        const tempName = `__temp_${timestamp}_${idx}${ext}`;
+        tempRenames.push({ oldName, tempName });
+      });
+
+      for (const item of tempRenames) {
+        const srcMain = path.join(catDir, item.oldName);
+        const dstMain = path.join(catDir, item.tempName);
+        if (fs.existsSync(srcMain)) fs.renameSync(srcMain, dstMain);
+
+        const srcThumb = path.join(path.join(IMAGES_DIR, 'Stock_thumb'), item.oldName);
+        const dstThumb = path.join(path.join(IMAGES_DIR, 'Stock_thumb'), item.tempName);
+        if (fs.existsSync(srcThumb)) fs.renameSync(srcThumb, dstThumb);
+      }
+
+      const mapping = getStockCategoryMapping();
+      const updatedAssignments = {};
+      const finalRenames = [];
+
+      tempRenames.forEach((item, idx) => {
+        const ext = path.extname(item.oldName).toLowerCase();
+        const newName = `${catPrefix}_${idx + 1}${ext}`;
+        finalRenames.push({ tempName: item.tempName, newName, oldName: item.oldName });
+
+        if (mapping.assignments[item.oldName]) {
+          updatedAssignments[newName] = mapping.assignments[item.oldName];
+        }
+      });
+
+      for (const item of finalRenames) {
+        const srcMain = path.join(catDir, item.tempName);
+        const dstMain = path.join(catDir, item.newName);
+        if (fs.existsSync(srcMain)) fs.renameSync(srcMain, dstMain);
+
+        const srcThumb = path.join(path.join(IMAGES_DIR, 'Stock_thumb'), item.tempName);
+        const dstThumb = path.join(path.join(IMAGES_DIR, 'Stock_thumb'), item.newName);
+        if (fs.existsSync(srcThumb)) fs.renameSync(srcThumb, dstThumb);
+      }
+
+      mapping.assignments = updatedAssignments;
+      for (const [cat, coverFn] of Object.entries(mapping.covers)) {
+        const match = finalRenames.find(r => r.oldName === coverFn);
+        if (match) mapping.covers[cat] = match.newName;
+      }
+
+      saveStockCategoryMapping(mapping);
+    } else {
+      const mapping = getStockCategoryMapping();
+      if (!mapping.categoryOrders) mapping.categoryOrders = {};
+      mapping.categoryOrders[category] = validFilenames;
+      saveStockCategoryMapping(mapping);
+    }
+
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    res.json({
+      success: true,
+      category,
+      count: validFilenames.length,
+      newVersion: versionData.version,
+      categories: stockCategoriesData.categories
+    });
+  } catch (err) {
+    console.error('Stock reorder wallpapers error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 10. Set Cover wallpaper for a stock brand category
+app.post('/api/stock/category/cover', async (req, res) => {
+  try {
+    const { category, filename } = req.body;
+    if (!category || !filename) {
+      return res.status(400).json({ error: 'Category and filename are required' });
+    }
+
+    const mapping = getStockCategoryMapping();
+    mapping.covers[category] = filename;
+    saveStockCategoryMapping(mapping);
+
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    res.json({
+      success: true,
+      category,
+      coverFilename: filename,
+      newVersion: versionData.version,
+      categories: stockCategoriesData.categories
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 11. Upload Wallpapers directly via Stock Studio
+app.post('/api/stock/upload', upload.array('files', 500), async (req, res) => {
+  try {
+    const stockCategory = (req.body.stockCategory || 'All').trim();
+    const preserveOriginalNames = req.body.preserveOriginalNames;
+
+    const { catDir, thumbDir } = ensureCategoryDirs('Stock');
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ error: 'No files provided' });
+    }
+
+    const cfg = getConfig();
+    const thumbWidth = cfg.thumbnailWidth || 520;
+    const processed = [];
+    const mapping = getStockCategoryMapping();
+
+    if (stockCategory.toLowerCase() !== 'all' && !mapping.categories.includes(stockCategory)) {
+      mapping.categories.push(stockCategory);
+    }
+
+    for (const file of req.files) {
+      const ext = (path.extname(file.originalname) || '.webp').toLowerCase();
+      let outputFilename;
+
+      if (preserveOriginalNames === 'true' || preserveOriginalNames === true) {
+        const cleanBase = path.parse(file.originalname).name.replace(/[^a-zA-Z0-9_\-\.]/g, '_');
+        outputFilename = `${cleanBase}${ext}`;
+        if (fs.existsSync(path.join(catDir, outputFilename))) {
+          outputFilename = `${cleanBase}_${Date.now()}${ext}`;
+        }
+      } else {
+        outputFilename = getNextFileName('Stock', file.originalname);
+      }
+
+      const mainPath = path.join(catDir, outputFilename);
+      const thumbPath = path.join(thumbDir, outputFilename);
+
+      fs.writeFileSync(mainPath, file.buffer);
+
+      let thumbPipeline = sharp(file.buffer).resize({
+        width: thumbWidth,
+        withoutEnlargement: true
+      });
+
+      if (ext === '.webp') {
+        thumbPipeline = thumbPipeline.webp({ quality: 88 });
+      } else if (ext === '.png') {
+        thumbPipeline = thumbPipeline.png({ compressionLevel: 8 });
+      } else {
+        thumbPipeline = thumbPipeline.jpeg({
+          quality: 88,
+          chromaSubsampling: '4:4:4'
+        });
+      }
+
+      await thumbPipeline.toFile(thumbPath);
+
+      if (stockCategory.toLowerCase() !== 'all') {
+        mapping.assignments[outputFilename] = stockCategory;
+      }
+
+      processed.push({
+        filename: outputFilename,
+        originalName: file.originalname,
+        category: 'Stock',
+        stockCategory
+      });
+    }
+
+    saveStockCategoryMapping(mapping);
+    const { versionData, stockCategoriesData } = regenerateJsonFiles();
+
+    let pushedToGit = false;
+    if (cfg.git && cfg.git.autoPush) {
+      try {
+        await execGitSync(`Admin: Uploaded ${processed.length} stock wallpapers to "${stockCategory}"`);
+        pushedToGit = true;
+      } catch (gitErr) {
+        console.warn('Auto-Push error:', gitErr.message);
+      }
+    }
+
+    res.json({
+      success: true,
+      category: stockCategory,
+      count: processed.length,
+      newVersion: versionData.version,
+      categories: stockCategoriesData.categories,
+      pushedToGit
+    });
+  } catch (err) {
+    console.error('Stock upload error:', err);
     res.status(500).json({ error: err.message });
   }
 });

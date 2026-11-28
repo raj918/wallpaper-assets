@@ -1,0 +1,274 @@
+======================================================================
+     STOCKWALL 4K - DEDICATED STOCK WALLPAPERS INTEGRATION GUIDE
+======================================================================
+
+This guide explains how to fetch and consume official Stock Wallpapers 
+in your standalone Stock Wallpapers Android application (e.g., StockWall 4K / 
+com.stockwalls.app), using the dedicated Brand Categories system 
+(All, iphone, Oppo).
+
+StockWall operates as an entirely independent catalog and separate API, completely 
+decoupled from Vexawall and AnimeWall. It has its own dedicated wallpapers, thumbnails, 
+categories, and JSON files (stock_wallpapers.json, stock_categories.json, stock_version.json).
+
+
+----------------------------------------------------------------------
+1. 3-STUDIO ADMIN SYSTEM
+----------------------------------------------------------------------
+
+When you launch the server (`npm start` or access http://localhost:3000), you will 
+see the 3-button Workspace Selector:
+
+  ┌────────────────────────────────────────────────────────────────────────┐
+  │                   🚀 SELECT STUDIO WORKSPACE                           │
+  │                                                                        │
+  │  [📱 StockWall Studio]    [🌸 AnimeWall Studio]    [🖼️ Vexawall Studio] │
+  │   (Stock App Backend)     (Anime App Backend)       (Master 16-Cat)   │
+  └────────────────────────────────────────────────────────────────────────┘
+
+1. 📱 StockWall Studio (Dedicated Stock Wallpapers Backend):
+   • Fully isolated stock wallpaper backend.
+   • Initial categories:
+       - ⭐ All Wallpapers (199 wallpapers)
+       - 📱 iphone (55 wallpapers)
+       - 📱 Oppo (144 wallpapers)
+   • Multi-tick checkboxes on every card: select multiple wallpapers and click
+     "Transfer to Category" to assign them into categories.
+   • Drag-and-drop reordering + Shuffle menu with Top 15 Protected.
+   • Upload new official stock wallpapers directly into any category.
+   • Auto-generates 520px high-density retina thumbnails using Sharp.
+   • Set designated category covers with the ⭐ button on each card.
+
+2. 🌸 AnimeWall Studio (Dedicated Anime Backend):
+   • Anime-focused character & series collections.
+
+3. 🖼️ Vexawall Studio (Main Master App):
+   • Full original 16-category master catalog.
+
+
+----------------------------------------------------------------------
+2. LIVE ENDPOINTS (GLOBAL CDN & LOCAL BACKEND)
+----------------------------------------------------------------------
+
+A. STOCK CATEGORIES LIST (GRID WITH COVERS & COUNTS)
+----------------------------------------------------------------------
+• jsDelivr Multi-CDN (Fastest worldwide, cached, zero rate limits):
+  https://cdn.jsdelivr.net/gh/raj918/wallpaper-assets@main/data/stock_categories.json
+
+• GitHub Raw URL:
+  https://raw.githubusercontent.com/raj918/wallpaper-assets/main/data/stock_categories.json
+
+• Local Backend (when server is running at http://localhost:3000):
+  http://localhost:3000/stock_categories.json
+  http://localhost:3000/data/stock_categories.json
+  http://localhost:3000/api/stock/categories
+
+Method: GET
+Sample Response:
+{
+  "version": 202,
+  "categories": [
+    {
+      "name": "All",
+      "index": 1,
+      "count": 199,
+      "coverFilename": "iphone_1.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/iphone_1.webp",
+      "localCoverWallpaper": "/storage/images/Stock/iphone_1.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/iphone_1.webp",
+        "/storage/images/Stock_thumb/iphone_2.webp",
+        "/storage/images/Stock_thumb/iphone_3.webp",
+        "/storage/images/Stock_thumb/iphone_4.webp"
+      ]
+    },
+    {
+      "name": "iphone",
+      "index": 2,
+      "count": 55,
+      "coverFilename": "iphone_1.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp"
+    },
+    {
+      "name": "Oppo",
+      "index": 3,
+      "count": 144,
+      "coverFilename": "oppo_1.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_1.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_1.webp"
+    }
+  ]
+}
+
+
+B. STOCK WALLPAPERS LIST (MASTER ARRAY - WITH CATEGORY TAGS)
+----------------------------------------------------------------------
+• jsDelivr Multi-CDN:
+  https://cdn.jsdelivr.net/gh/raj918/wallpaper-assets@main/data/stock_wallpapers.json
+  (Alternative alias: https://cdn.jsdelivr.net/gh/raj918/wallpaper-assets@main/data/stock.json)
+
+• GitHub Raw URL:
+  https://raw.githubusercontent.com/raj918/wallpaper-assets/main/data/stock_wallpapers.json
+  (Alternative alias: https://raw.githubusercontent.com/raj918/wallpaper-assets/main/data/stock.json)
+
+• Local Backend:
+  http://localhost:3000/stock_wallpapers.json
+  http://localhost:3000/stock.json
+  http://localhost:3000/data/stock_wallpapers.json
+  http://localhost:3000/api/stock-wallpapers?raw=true
+  http://localhost:3000/api/stock/category/iphone   (filtered by category)
+  http://localhost:3000/api/stock/category/Oppo
+
+Method: GET
+Sample Response Item:
+{
+  "id": "Stock_iphone_1_a29e1f",
+  "filename": "iphone_1.webp",
+  "category": "Stock",
+  "stockCategory": "iphone",
+  "name": "iphone_1",
+  "title": "iphone_1",
+  "index": 1,
+  "isCover": true,
+  "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
+  "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
+  "localThumbUrl": "/storage/images/Stock_thumb/iphone_1.webp",
+  "localUrl": "/storage/images/Stock/iphone_1.webp"
+}
+
+
+C. STOCK CATALOG VERSION ENDPOINT (CACHE INVALIDATION & UPDATE CHECKS)
+----------------------------------------------------------------------
+• jsDelivr Multi-CDN:
+  https://cdn.jsdelivr.net/gh/raj918/wallpaper-assets@main/data/stock_version.json
+
+• GitHub Raw URL:
+  https://raw.githubusercontent.com/raj918/wallpaper-assets/main/data/stock_version.json
+
+• Local Backend:
+  http://localhost:3000/stock_version.json
+  http://localhost:3000/data/stock_version.json
+  http://localhost:3000/api/stock/version
+
+Method: GET
+Sample Response:
+{
+  "version": 202,
+  "totalWallpapers": 199,
+  "categoriesCount": 3,
+  "category": "Stock",
+  "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
+  "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
+  "lastUpdated": "2026-11-28T14:33:51.000Z"
+}
+
+
+----------------------------------------------------------------------
+3. ANDROID APP INTEGRATION (KOTLIN / RETROFIT / OKHTTP / COMPOSE)
+----------------------------------------------------------------------
+
+In your Android project (`C:\Users\raj\Desktop\stock wallpaper app`):
+
+A. RETROFIT API SERVICE INTERFACE
+----------------------------------------------------------------------
+```kotlin
+package com.stockwalls.app.data.api
+
+import retrofit2.http.GET
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface StockApiService {
+
+    // 1. Fetch all stock categories
+    @GET("data/stock_categories.json")
+    suspend fun getCategories(): StockCategoriesResponse
+
+    // 2. Fetch all stock wallpapers (master array)
+    @GET("data/stock_wallpapers.json")
+    suspend fun getAllWallpapers(): List<StockWallpaperDto>
+
+    // 3. Check version for cache invalidation
+    @GET("data/stock_version.json")
+    suspend fun getVersion(): StockVersionDto
+}
+
+data class StockCategoriesResponse(
+    val version: Int,
+    val categories: List<StockCategoryDto>
+)
+
+data class StockCategoryDto(
+    val name: String,
+    val index: Int,
+    val count: Int,
+    val coverFilename: String?,
+    val coverThumbnail: String?,
+    val coverWallpaper: String?
+)
+
+data class StockWallpaperDto(
+    val id: String,
+    val filename: String,
+    val category: String,
+    val stockCategory: String,
+    val name: String,
+    val title: String?,
+    val isCover: Boolean,
+    val url: String,
+    val thumb: String
+)
+
+data class StockVersionDto(
+    val version: Int,
+    val totalWallpapers: Int,
+    val categoriesCount: Int,
+    val lastUpdated: String
+)
+```
+
+B. MAPPING TO DOMAIN MODEL (DefaultWallpaperRepository.kt)
+----------------------------------------------------------------------
+```kotlin
+fun StockWallpaperDto.toDomain(): Wallpaper {
+    return Wallpaper(
+        id = this.id,
+        title = this.title ?: this.name.replace('_', ' ').capitalize(),
+        creator = this.stockCategory, // e.g. iphone or Oppo
+        collectionId = "col_${this.stockCategory.lowercase()}",
+        category = WallpaperCategory.GEOMETRY,
+        imageSource = ImageSource.RemoteUrl(
+            fullUrl = this.url,
+            thumbnailUrl = this.thumb
+        ),
+        widthPx = 1080,
+        heightPx = 2400,
+        dominantColors = listOf(0xFF1E293BL),
+        tags = listOf(this.stockCategory, "Stock", "Official", "4K"),
+        isFeatured = this.isCover,
+        isTrending = this.isCover
+    )
+}
+
+fun StockCategoryDto.toDomain(): WallpaperCollection {
+    return WallpaperCollection(
+        id = "col_${this.name.lowercase()}",
+        title = this.name,
+        subtitle = "Official ${this.name} Stock Wallpapers",
+        category = WallpaperCategory.GEOMETRY,
+        coverImageSource = ImageSource.RemoteUrl(
+            fullUrl = this.coverWallpaper ?: "",
+            thumbnailUrl = this.coverThumbnail ?: ""
+        ),
+        previewImageSources = listOf(
+            ImageSource.RemoteUrl(this.coverWallpaper ?: "", this.coverThumbnail ?: "")
+        ),
+        wallpaperCount = this.count
+    )
+}
+```
+
+======================================================================

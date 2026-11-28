@@ -53,16 +53,17 @@
 
     /* Top Navigation Header */
     header {
-      background: var(--surface-1);
+      background: #10131a;
       border-bottom: 1px solid var(--border);
-      height: 52px;
-      padding: 0 1.5rem;
+      min-height: 52px;
+      padding: 0.4rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 40;
+      gap: 0.75rem;
     }
 
     .brand-wrap {
@@ -70,6 +71,8 @@
       align-items: center;
       gap: 0.75rem;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .logo-badge {
@@ -1655,6 +1658,67 @@
       background: rgba(147, 51, 234, 0.22);
       color: #fff;
     }
+  
+    /* Stock Studio Styling (Exact match to Anime Studio) */
+    .ws-toggle-btn.stock-active {
+      background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%) !important;
+      color: #fff !important;
+      border-color: rgba(6, 182, 212, 0.5) !important;
+      box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35) !important;
+    }
+    .stock-cat-bar {
+      display: flex;
+      gap: 0.65rem;
+      overflow-x: auto;
+      padding: 0.5rem 0 1rem 0;
+      scrollbar-width: thin;
+    }
+    .stock-cat-chip {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .stock-cat-chip:hover {
+      border-color: rgba(6, 182, 212, 0.4);
+      background: var(--surface-2);
+    }
+    .stock-cat-chip.active {
+      border-color: #06b6d4;
+      background: rgba(6, 182, 212, 0.15);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+    }
+    .stock-cat-chip .chip-name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .stock-cat-chip .chip-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: var(--surface-3);
+      color: var(--text-muted);
+    }
+    .stock-cat-chip.active .chip-count {
+      background: #0891b2;
+      color: #fff;
+    }
+    .stock-cat-chip .chip-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: var(--surface-3);
+    }
   </style>
 </head>
 <body>
@@ -1684,6 +1748,9 @@
         </button>
         <button class="ws-toggle-btn" id="pillWsAnime" onclick="switchWorkspace('anime')">
           <span>🌸 AnimeWall</span>
+        </button>
+        <button class="ws-toggle-btn" id="pillWsStock" onclick="switchWorkspace('stock')">
+          <span>📱 StockWall</span>
         </button>
       </div>
       <button class="btn btn-xs btn-outline" onclick="openWorkspaceSelectorModal()" title="Switch Studio Landing View">
@@ -2027,6 +2094,145 @@
         <!-- Rendered dynamically -->
       </div>
     </section>
+
+    <!-- 3. STOCK WALLPAPERS STUDIO VIEW -->
+    <section id="stockStudioView" style="display: none;">
+      <!-- Stock Toolbar -->
+      <div class="toolbar" style="margin-bottom: 0.75rem;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <h2 style="font-size: 17px; font-weight: 700; color: #fff;">📱 StockWall Studio</h2>
+            <span class="pill-badge" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee; border-color: rgba(6, 182, 212, 0.35);">
+              Dedicated Stock App Backend
+            </span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+            Organize official stock wallpapers into categories (iphone, Oppo, All). Multi-tick wallpapers to transfer them between categories.
+          </p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" onclick="openNewStockCategoryModal()" style="background: #0891b2; border-color: #06b6d4;">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            + New Stock Category
+          </button>
+        </div>
+      </div>
+
+      <!-- Stock Categories Pills Bar -->
+      <div class="stock-cat-bar" id="stockCategoryBar">
+        <!-- Rendered dynamically with chip-thumb, chip-name, chip-count -->
+      </div>
+
+      <!-- Active Category Header & Multi-Select Action Toolbar -->
+      <div class="toolbar" style="margin-top: 0.5rem; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <div class="breadcrumbs">
+          <span class="breadcrumb-item" style="color: #22d3ee;">Category</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-active" id="activeStockCategoryTitle">All Wallpapers</span>
+          <span class="pill-badge" id="activeStockCategoryBadge" style="margin-left: 0.5rem;">0 wallpapers</span>
+        </div>
+
+        <div class="toolbar-actions">
+          <!-- Multi-Select Action Cluster -->
+          <div class="selection-cluster" id="stockSelectionCluster" style="display: none;">
+            <span class="selection-pill" style="border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.15);">
+              <span id="stockSelectedCountText" style="color: #67e8f9; font-weight: 600;">0 selected</span>
+              <button class="selection-clear-btn" onclick="clearStockSelection()">&times;</button>
+            </span>
+            <button class="btn btn-xs" id="btnTransferToStockCategory" onclick="openTransferStockCategoryModal()" style="background: #0891b2; color: #fff; font-weight: 600; border: none; padding: 0 10px;">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+              </svg>
+              Transfer to Category (<span id="stockTransferCount">0</span>)
+            </button>
+            <button class="btn btn-danger btn-xs" id="btnStockBulkDeleteOrRemove" onclick="handleStockBulkDeleteOrRemove()">
+              <span id="btnStockBulkActionText">Delete Selected</span>
+            </button>
+          </div>
+
+          <!-- Shuffle Dropdown for Stock Studio -->
+          <div class="dropdown" style="position: relative;">
+            <button class="btn btn-xs" onclick="toggleStockShuffleMenu(event)" title="Shuffle order of wallpapers #16 onwards">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Shuffle ▾
+            </button>
+            <div class="dropdown-menu" id="stockShuffleDropdown" style="left: 0; right: auto; min-width: 260px; padding: 4px;">
+              <div style="padding: 6px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 11px; display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-weight: 700; color: #fff;">Shuffle Stock Wallpapers</span>
+                <span style="font-size: 9px; font-weight: 700; background: rgba(6, 182, 212, 0.18); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.35); padding: 1px 6px; border-radius: 4px;">Top 15 Protected</span>
+              </div>
+
+              <div class="dropdown-item" onclick="executeStockShuffle('mixed', event)" style="padding: 8px 10px;">
+                <span style="font-size: 15px;">🔀</span>
+                <div>
+                  <div style="font-weight: 600; color: #fff;">Mixed Shuffle</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">Randomize all wallpapers from #16 to end</div>
+                </div>
+              </div>
+
+              <div class="dropdown-item" onclick="executeStockShuffle('bottom-to-top', event)" style="padding: 8px 10px;">
+                <span style="font-size: 15px;">🔼</span>
+                <div>
+                  <div style="font-weight: 600; color: #fff;">Bottom to Top</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">Invert order of #16+ (move bottom items up)</div>
+                </div>
+              </div>
+
+              <div style="padding: 6px 10px; font-size: 10px; color: var(--text-dim); border-top: 1px solid rgba(255, 255, 255, 0.06); line-height: 1.3;">
+                🛡️ First 15 wallpapers (#1–#15) stay in place for manual drag &amp; drop only.
+              </div>
+            </div>
+          </div>
+
+          <div class="size-toggle-wrap">
+            <button class="size-btn" id="stockSizeSm" onclick="setStockGridSize('sm')">S</button>
+            <button class="size-btn active" id="stockSizeMd" onclick="setStockGridSize('md')">M</button>
+            <button class="size-btn" id="stockSizeLg" onclick="setStockGridSize('lg')">L</button>
+          </div>
+
+          <button class="btn btn-xs" onclick="toggleSelectAllStockWallpapers()">
+            <span id="btnSelectAllStockText">Select All</span>
+          </button>
+
+          <button class="btn btn-xs" onclick="loadStockCategoryWallpapers(activeStockCategory)">
+            Refresh
+          </button>
+
+          <button class="btn btn-danger btn-xs" id="btnDeleteStockCategory" style="display: none;" onclick="deleteActiveStockCategory()">
+            Delete Category
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Upload Dropzone for Stock Studio -->
+      <div class="dropzone-compact" id="stockDropzone" onclick="document.getElementById('stockFileInput').click()">
+        <div class="dropzone-left">
+          <div class="dropzone-icon-box" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee;">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <div>
+            <div class="dropzone-title">Upload wallpapers into <span id="stockDropzoneCatName" style="color: #22d3ee;">All Wallpapers</span></div>
+            <div class="dropzone-sub">1 full image saved untouched, 1 crisp 520px retina thumbnail generated for Stock catalog.</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('stockFileInput').click();" style="background: #0891b2; border-color: #06b6d4;">
+          Upload Stock Wallpapers
+        </button>
+        <input type="file" id="stockFileInput" multiple accept="image/*" style="display: none;" onchange="handleStockFileUpload(this.files)">
+      </div>
+
+      <!-- Stock Wallpapers Grid: exact match to Anime wall-grid size-md -->
+      <div class="wall-grid size-md" id="stockWallpaperGrid">
+        <!-- Wall-card items rendered dynamically -->
+      </div>
+    </section>
+
   </main>
 
   <!-- Modal: Rearrange Categories Sequence -->
@@ -2230,7 +2436,23 @@
         <p>Choose which wallpaper backend you want to continue working in. Both studios share wallpapers and auto-sync changes seamlessly.</p>
       </div>
 
-      <div class="workspace-cards-grid">
+      <div class="workspace-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <!-- 3. Stock Studio Card -->
+        <div class="ws-card ws-card-stock" onclick="selectWorkspaceFromModal('stock')" style="border-color: rgba(6, 182, 212, 0.35); background: linear-gradient(180deg, rgba(8, 145, 178, 0.08) 0%, rgba(15, 23, 42, 0.8) 100%);">
+          <div class="ws-card-badge" style="color: #22d3ee; border-color: rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.15);">📱 DEDICATED APP</div>
+          <div class="ws-card-icon">📱</div>
+          <h3>StockWall Studio</h3>
+          <p class="ws-card-desc">Dedicated backend for the Stock Wallpapers app. Dedicated backend for official stock wallpapers (iphone, Oppo, and All). Organize wallpapers into categories with multi-tick transfers and custom sequencing.</p>
+          <div class="ws-card-meta">
+            <span class="ws-tag" style="border-color: rgba(6, 182, 212, 0.3); color: #67e8f9;">535+ Stock Wallpapers</span>
+            <span class="ws-tag" style="border-color: rgba(6, 182, 212, 0.3); color: #67e8f9;">10+ Phone Brands</span>
+            <span class="ws-tag" style="border-color: rgba(6, 182, 212, 0.3); color: #67e8f9;">Multi-Tick Transfer</span>
+            <span class="ws-tag" style="border-color: rgba(6, 182, 212, 0.3); color: #67e8f9;">Auto-Syncs Vexawall</span>
+          </div>
+          <button class="btn ws-launch-btn" onclick="event.stopPropagation(); selectWorkspaceFromModal('stock')" style="background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%); color: #fff; border: none;">
+            Launch Stock Studio &rarr;
+          </button>
+        </div>
         <!-- 1. Anime Studio Card (Left) -->
         <div class="ws-card ws-card-anime" onclick="selectWorkspaceFromModal('anime')">
           <div class="ws-card-badge">🌸 DEDICATED APP</div>
@@ -2268,6 +2490,67 @@
 
       <div class="workspace-select-foot">
         <span>💡 Adding or pushing anime wallpapers in either studio automatically updates both Vexawall and AnimeWall!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Transfer Stock Wallpapers to Brand Category -->
+  <div class="modal-overlay" id="modalTransferStockCategory">
+    <div class="modal-dialog" style="max-width: 480px;">
+      <div class="modal-head">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: #06b6d4; font-size: 16px;">📱</span>
+          <h3>Transfer Wallpapers to Phone Brand</h3>
+        </div>
+        <button class="btn btn-xs" onclick="closeModal('modalTransferStockCategory')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 0.5rem;">
+          Select which phone brand category to assign the <strong style="color: #fff;" id="transferStockModalCount">0</strong> selected wallpapers to:
+        </p>
+
+        <div class="transfer-cat-list" id="transferStockCategoryList">
+          <!-- Populated dynamically with radio items -->
+        </div>
+
+        <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+          <div style="font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 0.35rem;">Or create a new brand category &amp; transfer:</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" class="input-field" id="newStockCategoryTransferInput" placeholder="e.g. Asus, Sony, Honor...">
+            <button class="btn btn-primary btn-xs" onclick="transferToBrandNewStockCategory()" style="background: #0891b2; border-color: #06b6d4; white-space: nowrap;">
+              Create &amp; Transfer
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-xs" onclick="closeModal('modalTransferStockCategory')">Cancel</button>
+        <button class="btn btn-primary btn-xs" onclick="confirmTransferStockWallpapers()" style="background: #0891b2; border-color: #06b6d4;">
+          Confirm Transfer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: New Stock Category -->
+  <div class="modal-overlay" id="modalNewStockCategory">
+    <div class="modal-dialog" style="max-width: 400px;">
+      <div class="modal-head">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: #06b6d4; font-size: 16px;">📱</span>
+          <h3>Create New Stock Brand Category</h3>
+        </div>
+        <button class="btn btn-xs" onclick="closeModal('modalNewStockCategory')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">Brand / Category Name:</label>
+        <input type="text" class="input-field" id="inputNewStockCategoryName" placeholder="e.g. Sony, Honor, Asus, Vivo..." style="width: 100%;">
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline btn-xs" onclick="closeModal('modalNewStockCategory')">Cancel</button>
+        <button class="btn btn-primary btn-xs" onclick="submitCreateStockCategory()" style="background: #0891b2; border-color: #06b6d4;">
+          Create Category
+        </button>
       </div>
     </div>
   </div>
@@ -3988,7 +4271,11 @@
     // ==========================================
     // WORKSPACE & ANIME STUDIO CONTROLLER
     // ==========================================
-    let currentWorkspace = 'vexawall'; // 'vexawall' | 'anime'
+    let currentWorkspace = 'vexawall'; // 'vexawall' | 'anime' | 'stock'
+    let activeStockCategory = 'All';
+    let stockCategoriesData = [];
+    let selectedStockWallpapers = new Set();
+    let selectedTargetStockCategoryForTransfer = 'All';
     let activeAnimeCategory = 'All';
     let animeCategoriesData = [];
     let selectedAnimeWallpapers = new Set();
@@ -4009,11 +4296,38 @@
 
       const pillVex = document.getElementById('pillWsVexawall');
       const pillAni = document.getElementById('pillWsAnime');
+      const pillStk = document.getElementById('pillWsStock');
       const btnHeaderReorder = document.getElementById('btnHeaderReorder');
       const btnRebuildThumbs = document.getElementById('btnRebuildThumbs');
       const brandTitle = document.getElementById('headerBrandTitle');
       const brandSub = document.getElementById('headerBrandSub');
       const logoBadge = document.getElementById('headerLogoBadge');
+
+      if (ws === 'stock') {
+        if (pillVex) pillVex.className = 'ws-toggle-btn';
+        if (pillAni) pillAni.className = 'ws-toggle-btn';
+        if (pillStk) pillStk.className = 'ws-toggle-btn active stock-active';
+        if (btnHeaderReorder) btnHeaderReorder.style.display = 'none';
+        if (btnRebuildThumbs) btnRebuildThumbs.style.display = 'none';
+
+        if (brandTitle) brandTitle.textContent = 'StockWall Studio';
+        if (brandSub) brandSub.textContent = 'Stock Wallpapers Asset Backend';
+        if (logoBadge) {
+          logoBadge.style.background = 'linear-gradient(135deg, #0891b2 0%, #06b6d4 100%)';
+          logoBadge.style.borderColor = 'rgba(6, 182, 212, 0.4)';
+        }
+
+        document.getElementById('categoriesView').style.display = 'none';
+        document.getElementById('categoryDetailView').style.display = 'none';
+        document.getElementById('animeStudioView').style.display = 'none';
+        document.getElementById('stockStudioView').style.display = 'block';
+
+        loadStockStudio();
+        return;
+      }
+
+      if (pillStk) pillStk.className = 'ws-toggle-btn';
+      document.getElementById('stockStudioView').style.display = 'none';
 
       if (ws === 'anime') {
         if (pillVex) pillVex.className = 'ws-toggle-btn';
@@ -5018,12 +5332,543 @@
       await saveAnimeWallpaperReorder(activeAnimeCategory, newFilenames);
     }
 
+
+    // ==========================================
+    // STOCK WALLPAPERS STUDIO CONTROLLER
+    // ==========================================
+    async function loadStockStudio() {
+      try {
+        const res = await fetch('/api/stock/categories');
+        const data = await res.json();
+        stockCategoriesData = data.categories || [];
+        renderStockCategoryBar();
+        await loadStockCategoryWallpapers(activeStockCategory);
+      } catch (err) {
+        showToast('Failed to load stock categories', 'error');
+      }
+    }
+
+    function renderStockCategoryBar() {
+      const bar = document.getElementById('stockCategoryBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      stockCategoriesData.forEach(cat => {
+        const chip = document.createElement('div');
+        const isActive = cat.name.toLowerCase() === activeStockCategory.toLowerCase();
+        chip.className = `stock-cat-chip ${isActive ? 'active' : ''}`;
+        chip.onclick = () => {
+          activeStockCategory = cat.name;
+          clearStockSelection();
+          renderStockCategoryBar();
+          loadStockCategoryWallpapers(cat.name);
+        };
+
+        const thumbSrc = cat.localCoverThumbnail || (cat.previews && cat.previews[0]) || '';
+        chip.innerHTML = `
+          ${thumbSrc ? `<img src="${thumbSrc}" class="chip-thumb" alt="${cat.name}">` : ''}
+          <span class="chip-name">${cat.name === 'All' ? '⭐ All Wallpapers' : cat.name}</span>
+          <span class="chip-count">${cat.count}</span>
+        `;
+        bar.appendChild(chip);
+      });
+    }
+
+    let currentStockWallpapers = [];
+    async function loadStockCategoryWallpapers(catName) {
+      activeStockCategory = catName;
+      try {
+        const res = await fetch(`/api/stock/category/${encodeURIComponent(catName)}`);
+        const data = await res.json();
+
+        const titleEl = document.getElementById('activeStockCategoryTitle');
+        const badgeEl = document.getElementById('activeStockCategoryBadge');
+        const dropzoneName = document.getElementById('stockDropzoneCatName');
+        const deleteBtn = document.getElementById('btnDeleteStockCategory');
+
+        if (titleEl) titleEl.textContent = catName === 'All' ? 'All Wallpapers' : catName;
+        if (badgeEl) badgeEl.textContent = `${data.count} wallpapers`;
+        if (dropzoneName) dropzoneName.textContent = catName === 'All' ? 'All Wallpapers' : catName;
+        if (deleteBtn) {
+          deleteBtn.style.display = catName.toLowerCase() === 'all' ? 'none' : 'inline-flex';
+        }
+
+        const grid = document.getElementById('stockWallpaperGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        currentStockWallpapers = data.wallpapers || [];
+
+        if (currentStockWallpapers.length === 0) {
+          grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-dim); padding: 4rem;">
+            No wallpapers in category "${catName}". Select wallpapers from "All Wallpapers" and click "Transfer to Category"!
+          </div>`;
+          clearStockSelection();
+          return;
+        }
+
+        currentStockWallpapers.forEach((w, idx) => {
+          const fn = w.filename || (w.url ? decodeURIComponent(w.url.split('/').pop().split('?')[0]) : `stock_${idx + 1}.webp`);
+          const card = document.createElement('div');
+          card.className = 'wall-card' + (w.isCover ? ' is-cover' : '');
+          card.draggable = true;
+          card.id = `stock_wall_${fn.replace(/[^a-zA-Z0-9]/g, '_')}`;
+          card.dataset.filename = fn;
+          const isSelected = selectedStockWallpapers.has(fn);
+          if (isSelected) card.classList.add('selected');
+
+          const localThumb = `/storage/images/Stock_thumb/${encodeURIComponent(fn)}`;
+          const localFull = `/storage/images/Stock/${encodeURIComponent(fn)}`;
+          const cdnUrl = w.url || '';
+
+          card.innerHTML = `
+            <div class="wall-card-img-wrap" onclick="onCardMediaClick(event, ${JSON.stringify({ ...w, filename: fn, localUrl: localFull, localThumbnailUrl: localThumb }).replace(/"/g, '&quot;')})">
+              <img src="${localThumb}" alt="${w.name || fn}" loading="lazy" onerror="this.src='${localFull}'">
+              <span class="wall-badge">#${idx + 1}</span>
+              ${w.isCover ? '<span class="tile-cover-badge" style="background: rgba(6,182,212,0.9);">⭐ COVER</span>' : ''}
+              ${w.stockCategory && w.stockCategory.toLowerCase() !== 'all' ? `<span class="tile-cover-badge" style="left: 8px; right: auto; background: rgba(8,145,178,0.9);">${w.stockCategory}</span>` : ''}
+              <div class="tile-drag-handle" title="Drag to reorder index">⠿ Drag</div>
+              <div class="wall-card-check" onclick="event.stopPropagation(); toggleSelectStockWallpaper('${fn}')">
+                <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectStockWallpaper('${fn}')">
+              </div>
+              <div class="wall-card-actions" onclick="event.stopPropagation()">
+                <button class="icon-btn-round star-btn ${w.isCover ? 'active' : ''}" title="${w.isCover ? 'Current Category Cover' : 'Set as Category Cover'}" onclick="event.stopPropagation(); setStockCategoryCover('${catName}', '${fn}')">
+                  ⭐
+                </button>
+                <button class="icon-btn-round" title="Copy Direct GitHub link" onclick="event.stopPropagation(); copyToClipboard('${cdnUrl}')">
+                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                  </svg>
+                </button>
+                ${catName.toLowerCase() === 'all' ? `
+                  <button class="icon-btn-round danger" title="Permanently delete from disk & all catalogs" onclick="event.stopPropagation(); deleteStockSinglePermanent('${fn}')">
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                ` : `
+                  <button class="icon-btn-round" style="background: rgba(245, 158, 11, 0.25); border: 1px solid rgba(245, 158, 11, 0.6); color: #fbbf24;" title="Remove from ${catName} (Keeps safe in All Wallpapers)" onclick="event.stopPropagation(); removeSingleFromStockCategory('${fn}', '${catName}')">
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                `}
+              </div>
+            </div>
+            <div class="wall-card-foot" onclick="onCardMediaClick(event, ${JSON.stringify({ ...w, filename: fn, localUrl: localFull, localThumbnailUrl: localThumb }).replace(/"/g, '&quot;')})">
+              <span class="wall-card-name" title="${fn}">${fn}</span>
+              ${w.stockCategory && w.stockCategory.toLowerCase() !== 'all' ? `<span style="font-size: 10px; color: #22d3ee; font-weight: 600;">${w.stockCategory}</span>` : ''}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        setupStockWallpaperGridDragAndDrop(grid, catName);
+        updateStockSelectedUI();
+      } catch (err) {
+        console.error('Error loading stock wallpapers:', err);
+        showToast('Failed to load stock wallpapers: ' + err.message, 'error');
+      }
+    }
+
+    function toggleSelectStockWallpaper(filename) {
+      if (selectedStockWallpapers.has(filename)) {
+        selectedStockWallpapers.delete(filename);
+      } else {
+        selectedStockWallpapers.add(filename);
+      }
+      updateStockSelectedUI();
+    }
+
+    function toggleSelectAllStockWallpapers() {
+      const cards = document.querySelectorAll('#stockWallpaperGrid .wall-card');
+      if (cards.length === 0) return;
+
+      const allFilenames = Array.from(cards).map(c => c.dataset.filename);
+      const isAllSelected = allFilenames.every(f => selectedStockWallpapers.has(f));
+
+      if (isAllSelected) {
+        allFilenames.forEach(f => selectedStockWallpapers.delete(f));
+      } else {
+        allFilenames.forEach(f => selectedStockWallpapers.add(f));
+      }
+      updateStockSelectedUI();
+    }
+
+    function clearStockSelection() {
+      selectedStockWallpapers.clear();
+      updateStockSelectedUI();
+    }
+
+    function updateStockSelectedUI() {
+      const count = selectedStockWallpapers.size;
+      const cluster = document.getElementById('stockSelectionCluster');
+      const text = document.getElementById('stockSelectedCountText');
+      const transferCount = document.getElementById('stockTransferCount');
+      const bulkText = document.getElementById('btnStockBulkActionText');
+      const btnAll = document.getElementById('btnSelectAllStockText');
+
+      if (count > 0) {
+        if (cluster) cluster.style.display = 'inline-flex';
+        if (text) text.textContent = `${count} selected`;
+        if (transferCount) transferCount.textContent = count;
+        if (bulkText) {
+          bulkText.textContent = (activeStockCategory.toLowerCase() === 'all')
+            ? `Delete Selected (${count})`
+            : `Remove from ${activeStockCategory} (${count})`;
+        }
+      } else {
+        if (cluster) cluster.style.display = 'none';
+      }
+
+      const cards = document.querySelectorAll('#stockWallpaperGrid .wall-card');
+      if (btnAll) {
+        btnAll.textContent = (count === cards.length && cards.length > 0) ? 'Deselect All' : 'Select All';
+      }
+
+      cards.forEach(card => {
+        const fn = card.dataset.filename;
+        const isSel = selectedStockWallpapers.has(fn);
+        const check = card.querySelector('.wall-card-check input[type="checkbox"]');
+        if (check) check.checked = isSel;
+        if (isSel) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+    }
+
+    function openTransferStockCategoryModal() {
+      if (selectedStockWallpapers.size === 0) {
+        showToast('Please select at least 1 wallpaper to transfer', 'info');
+        return;
+      }
+      document.getElementById('transferStockModalCount').textContent = selectedStockWallpapers.size;
+
+      const listEl = document.getElementById('transferStockCategoryList');
+      if (listEl) {
+        listEl.innerHTML = '';
+        stockCategoriesData.forEach(cat => {
+          if (cat.name.toLowerCase() === 'all') return;
+          const label = document.createElement('label');
+          label.className = 'transfer-cat-item';
+          label.innerHTML = `
+            <input type="radio" name="targetStockCat" value="${cat.name}" ${cat.name === activeStockCategory ? 'checked' : ''}>
+            <span>${cat.name}</span>
+            <span style="font-size: 10px; color: var(--text-dim); margin-left: auto;">(${cat.count} wallpapers)</span>
+          `;
+          listEl.appendChild(label);
+        });
+      }
+      openModal('modalTransferStockCategory');
+    }
+
+    async function confirmTransferStockWallpapers() {
+      const selectedRadio = document.querySelector('input[name="targetStockCat"]:checked');
+      if (!selectedRadio) {
+        showToast('Please select a target category', 'error');
+        return;
+      }
+      await executeTransferStock(selectedRadio.value);
+    }
+
+    async function transferToBrandNewStockCategory() {
+      const input = document.getElementById('newStockCategoryTransferInput');
+      const val = (input ? input.value : '').trim();
+      if (!val) {
+        showToast('Please enter a new category name', 'error');
+        return;
+      }
+      await executeTransferStock(val);
+      if (input) input.value = '';
+    }
+
+    async function executeTransferStock(targetCategory) {
+      const filenames = Array.from(selectedStockWallpapers);
+      try {
+        const res = await fetch('/api/stock/wallpapers/transfer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filenames, targetCategory })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Transferred ${filenames.length} wallpapers to "${targetCategory}"!`, 'success');
+          closeModal('modalTransferStockCategory');
+          selectedStockWallpapers.clear();
+          stockCategoriesData = data.categories || [];
+          renderStockCategoryBar();
+          await loadStockCategoryWallpapers(activeStockCategory);
+        } else {
+          showToast(data.error || 'Transfer failed', 'error');
+        }
+      } catch (err) {
+        showToast('Error transferring wallpapers: ' + err.message, 'error');
+      }
+    }
+
+    async function handleStockBulkDeleteOrRemove() {
+      const count = selectedStockWallpapers.size;
+      if (count === 0) return;
+      const isAll = activeStockCategory.toLowerCase() === 'all';
+
+      if (isAll) {
+        if (!confirm(`Are you sure you want to PERMANENTLY DELETE ${count} wallpapers from disk?`)) return;
+        const filenames = Array.from(selectedStockWallpapers);
+        for (const fn of filenames) {
+          await fetch('/api/wallpaper', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: 'Stock', filename: fn })
+          });
+        }
+        showToast(`Deleted ${count} wallpapers permanently`, 'success');
+      } else {
+        if (!confirm(`Remove ${count} wallpapers from "${activeStockCategory}"? (Keeps safe in "All Wallpapers")`)) return;
+        const filenames = Array.from(selectedStockWallpapers);
+        await fetch('/api/stock/wallpapers/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filenames, category: activeStockCategory })
+        });
+        showToast(`Removed ${count} wallpapers from ${activeStockCategory}`, 'success');
+      }
+
+      clearStockSelection();
+      await loadStockStudio();
+    }
+
+    async function setStockCategoryCover(catName, filename) {
+      try {
+        const res = await fetch('/api/stock/category/cover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: catName, filename })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Set ${filename} as cover for "${catName}"!`, 'success');
+          stockCategoriesData = data.categories || [];
+          renderStockCategoryBar();
+          await loadStockCategoryWallpapers(catName);
+        }
+      } catch (err) {
+        showToast('Failed to set cover: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteStockSinglePermanent(filename) {
+      if (!confirm(`Permanently delete ${filename} from disk?`)) return;
+      try {
+        await fetch('/api/wallpaper', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: 'Stock', filename })
+        });
+        showToast(`Deleted ${filename} permanently`, 'success');
+        await loadStockStudio();
+      } catch (err) {
+        showToast('Failed to delete wallpaper', 'error');
+      }
+    }
+
+    async function removeSingleFromStockCategory(filename, catName) {
+      if (!confirm(`Remove ${filename} from "${catName}"? (Keeps safe in "All Wallpapers")`)) return;
+      try {
+        await fetch('/api/stock/wallpapers/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filenames: [filename], category: catName })
+        });
+        showToast(`Removed ${filename} from ${catName}`, 'success');
+        await loadStockStudio();
+      } catch (err) {
+        showToast('Failed to remove: ' + err.message, 'error');
+      }
+    }
+
+    function setStockGridSize(size) {
+      const grid = document.getElementById('stockWallpaperGrid');
+      if (!grid) return;
+      grid.classList.remove('size-sm', 'size-md', 'size-lg');
+      grid.classList.add('size-' + size);
+
+      document.querySelectorAll('#stockStudioView .size-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('stockSize' + size.charAt(0).toUpperCase() + size.slice(1));
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    function toggleStockShuffleMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('stockShuffleDropdown');
+      if (menu) menu.classList.toggle('open');
+    }
+
+    async function executeStockShuffle(mode, e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('stockShuffleDropdown');
+      if (menu) menu.classList.remove('open');
+
+      if (!currentStockWallpapers || currentStockWallpapers.length <= 15) {
+        showToast('Need more than 15 wallpapers to shuffle (top 15 are protected)', 'info');
+        return;
+      }
+
+      const allFilenames = currentStockWallpapers.map(w => w.filename);
+      const protectedTop15 = allFilenames.slice(0, 15);
+      const tail = allFilenames.slice(15);
+      let newTail;
+
+      if (mode === 'bottom-to-top') {
+        newTail = [...tail].reverse();
+      } else {
+        newTail = [...tail];
+        for (let i = newTail.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [newTail[i], newTail[j]] = [newTail[j], newTail[i]];
+        }
+      }
+
+      showToast(`Shuffling ${newTail.length} wallpapers (#16 onwards)...`, 'info');
+      await saveStockWallpaperReorder(activeStockCategory, [...protectedTop15, ...newTail]);
+    }
+
+    async function saveStockWallpaperReorder(category, filenames) {
+      try {
+        const res = await fetch('/api/stock/wallpapers/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category, filenames })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Order saved for ${category}!`, 'success');
+          stockCategoriesData = data.categories || [];
+          renderStockCategoryBar();
+          await loadStockCategoryWallpapers(category);
+        }
+      } catch (err) {
+        showToast('Failed to save reorder', 'error');
+      }
+    }
+
+    function openNewStockCategoryModal() {
+      const input = document.getElementById('inputNewStockCategoryName');
+      if (input) input.value = '';
+      openModal('modalNewStockCategory');
+    }
+
+    async function submitCreateStockCategory() {
+      const input = document.getElementById('inputNewStockCategoryName');
+      const name = (input ? input.value : '').trim();
+      if (!name) {
+        showToast('Category name cannot be empty', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/stock/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Created category "${name}" successfully!`, 'success');
+          closeModal('modalNewStockCategory');
+          activeStockCategory = name;
+          await loadStockStudio();
+        } else {
+          showToast(data.error || 'Failed to create category', 'error');
+        }
+      } catch (err) {
+        showToast('Error creating stock category', 'error');
+      }
+    }
+
+    async function deleteActiveStockCategory() {
+      if (activeStockCategory.toLowerCase() === 'all') return;
+      if (!confirm(`Are you sure you want to delete category "${activeStockCategory}"? (Wallpapers will move to "All")`)) return;
+
+      try {
+        const res = await fetch(`/api/stock/category/${encodeURIComponent(activeStockCategory)}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Deleted category "${activeStockCategory}"`, 'success');
+          activeStockCategory = 'All';
+          await loadStockStudio();
+        } else {
+          showToast(data.error || 'Failed to delete category', 'error');
+        }
+      } catch (err) {
+        showToast('Error deleting category', 'error');
+      }
+    }
+
+    async function handleStockFileUpload(files) {
+      if (!files || files.length === 0) return;
+      const formData = new FormData();
+      formData.append('stockCategory', activeStockCategory);
+      for (let i = 0; i < files.length; i++) {
+        formData.append('files', files[i]);
+      }
+
+      showToast(`Uploading ${files.length} stock wallpapers into "${activeStockCategory}"...`, 'info');
+      try {
+        const res = await fetch('/api/stock/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Uploaded ${data.count} wallpapers successfully!`, 'success');
+          await loadStockStudio();
+        } else {
+          showToast(data.error || 'Upload failed', 'error');
+        }
+      } catch (err) {
+        showToast('Error uploading stock wallpapers', 'error');
+      }
+    }
+
+    // Drag-and-drop handler for Stock Wallpapers Grid
+    function setupStockWallpaperGridDragAndDrop(grid, catName) {
+      let draggedCard = null;
+      grid.querySelectorAll('.wall-card').forEach(card => {
+        card.addEventListener('dragstart', (e) => {
+          draggedCard = card;
+          card.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragend', async () => {
+          card.classList.remove('dragging');
+          if (draggedCard) {
+            draggedCard = null;
+            const newOrder = Array.from(grid.querySelectorAll('.wall-card')).map(c => c.dataset.filename);
+            await saveStockWallpaperReorder(catName, newOrder);
+          }
+        });
+        card.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (!draggedCard || draggedCard === card) return;
+          const rect = card.getBoundingClientRect();
+          const next = (e.clientY - rect.top)/(rect.bottom - rect.top) > 0.5;
+          grid.insertBefore(draggedCard, next && card.nextSibling || card);
+        });
+      });
+    }
+
     // Init on page load
     window.addEventListener('DOMContentLoaded', () => {
       const savedWs = localStorage.getItem('currentWorkspace');
       if (savedWs === 'anime') {
         closeModal('modalWorkspaceSelect');
         switchWorkspace('anime');
+      } else if (savedWs === 'stock') {
+        closeModal('modalWorkspaceSelect');
+        switchWorkspace('stock');
       } else if (savedWs === 'vexawall') {
         closeModal('modalWorkspaceSelect');
         switchWorkspace('vexawall');

@@ -1,0 +1,53 @@
+{
+  "version": 201,
+  "categories": [
+    {
+      "name": "All",
+      "index": 1,
+      "count": 199,
+      "coverFilename": "iphone_1.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/iphone_1.webp",
+      "localCoverWallpaper": "/storage/images/Stock/iphone_1.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/iphone_1.webp",
+        "/storage/images/Stock_thumb/iphone_2.webp",
+        "/storage/images/Stock_thumb/iphone_3.webp",
+        "/storage/images/Stock_thumb/iphone_4.jpeg"
+      ]
+    },
+    {
+      "name": "iphone",
+      "index": 2,
+      "count": 55,
+      "coverFilename": "iphone_1.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/iphone_1.webp",
+      "localCoverWallpaper": "/storage/images/Stock/iphone_1.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/iphone_1.webp",
+        "/storage/images/Stock_thumb/iphone_2.webp",
+        "/storage/images/Stock_thumb/iphone_3.webp",
+        "/storage/images/Stock_thumb/iphone_4.jpeg"
+      ]
+    },
+    {
+      "name": "Oppo",
+      "index": 3,
+      "count": 144,
+      "coverFilename": "oppo_1.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_1.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_1.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/oppo_1.webp",
+      "localCoverWallpaper": "/storage/images/Stock/oppo_1.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/oppo_1.webp",
+        "/storage/images/Stock_thumb/oppo_2.jpg",
+        "/storage/images/Stock_thumb/oppo_3.jpg",
+        "/storage/images/Stock_thumb/oppo_4.jpg"
+      ]
+    }
+  ]
+}
