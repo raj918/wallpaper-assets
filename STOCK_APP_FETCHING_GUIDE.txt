@@ -38,6 +38,8 @@ see the 3-button Workspace Selector:
    • Upload new official stock wallpapers directly into any category.
    • Auto-generates 520px high-density retina thumbnails using Sharp.
    • Set designated category covers with the ⭐ button on each card.
+   • Manage Featured wallpapers (recommended 8–12 across brands) via the ✦ button,
+     bulk "Feature / Unfeature" bar, and the dedicated 🔥 Featured tab (drag to reorder).
 
 2. 🌸 AnimeWall Studio (Dedicated Anime Backend):
    • Anime-focused character & series collections.
@@ -133,6 +135,8 @@ Sample Response Item:
   "title": "iphone_1",
   "index": 1,
   "isCover": true,
+  "isFeatured": true,
+  "featuredIndex": 1,
   "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
   "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
   "localThumbUrl": "/storage/images/Stock_thumb/iphone_1.webp",
@@ -140,7 +144,20 @@ Sample Response Item:
 }
 
 
-C. STOCK CATALOG VERSION ENDPOINT (CACHE INVALIDATION & UPDATE CHECKS)
+C. STOCK FEATURED WALLPAPERS ENDPOINT (CURATED FEATURED CAROUSEL FEED)
+----------------------------------------------------------------------
+• GitHub Raw URL:
+  https://raw.githubusercontent.com/raj918/wallpaper-assets/main/data/stock_featured.json
+
+• Local Backend:
+  http://localhost:3000/stock_featured.json
+  http://localhost:3000/data/stock_featured.json
+  http://localhost:3000/api/stock/featured
+
+Method: GET (Also reflected on each item via `"isFeatured": true|false` and `"featuredIndex"` inside `stock_wallpapers.json`)
+
+
+D. STOCK CATALOG VERSION ENDPOINT (CACHE INVALIDATION & UPDATE CHECKS)
 ----------------------------------------------------------------------
 • jsDelivr Multi-CDN:
   https://cdn.jsdelivr.net/gh/raj918/wallpaper-assets@main/data/stock_version.json
@@ -218,6 +235,8 @@ data class StockWallpaperDto(
     val name: String,
     val title: String?,
     val isCover: Boolean,
+    val isFeatured: Boolean = false,
+    val featuredIndex: Int? = null,
     val url: String,
     val thumb: String
 )
@@ -248,8 +267,8 @@ fun StockWallpaperDto.toDomain(): Wallpaper {
         heightPx = 2400,
         dominantColors = listOf(0xFF1E293BL),
         tags = listOf(this.stockCategory, "Stock", "Official", "4K"),
-        isFeatured = this.isCover,
-        isTrending = this.isCover
+        isFeatured = this.isFeatured,
+        isTrending = false
     )
 }
 

@@ -1719,6 +1719,49 @@
       object-fit: cover;
       background: var(--surface-3);
     }
+    .stock-cat-chip.featured-chip {
+      border-color: rgba(249, 115, 22, 0.45);
+      background: rgba(249, 115, 22, 0.08);
+    }
+    .stock-cat-chip.featured-chip.active {
+      border-color: #fb923c;
+      background: rgba(249, 115, 22, 0.2);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+    }
+    .stock-cat-chip.featured-chip.active .chip-count {
+      background: #ea580c;
+      color: #fff;
+    }
+    #stockStudioView .wall-card.is-featured {
+      border-color: rgba(249, 115, 22, 0.6);
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.22);
+    }
+    .tile-featured-badge {
+      position: absolute;
+      top: 28px;
+      left: 7px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #ffedd5;
+      background: rgba(194, 65, 12, 0.92);
+      border: 1px solid rgba(251, 146, 60, 0.65);
+      backdrop-filter: blur(4px);
+      padding: 1px 6px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .icon-btn-round.featured-btn {
+      color: #94a3b8;
+    }
+    .icon-btn-round.featured-btn:hover,
+    .icon-btn-round.featured-btn.active {
+      color: #fed7aa;
+      background: rgba(234, 88, 12, 0.3);
+      border-color: rgba(251, 146, 60, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -2146,6 +2189,12 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
               Transfer to Category (<span id="stockTransferCount">0</span>)
+            </button>
+            <button class="btn btn-xs" id="btnStockBulkFeaturedAdd" onclick="handleStockBulkFeatured(true)" style="background: #ea580c; color: #fff; font-weight: 600; border: none; padding: 0 10px;">
+              🔥 Feature (<span id="stockFeaturedCount">0</span>)
+            </button>
+            <button class="btn btn-xs" id="btnStockBulkFeaturedRemove" onclick="handleStockBulkFeatured(false)" style="background: rgba(100, 116, 139, 0.35); color: #e2e8f0; font-weight: 600; border: 1px solid rgba(148, 163, 184, 0.35); padding: 0 10px;">
+              Unfeature
             </button>
             <button class="btn btn-danger btn-xs" id="btnStockBulkDeleteOrRemove" onclick="handleStockBulkDeleteOrRemove()">
               <span id="btnStockBulkActionText">Delete Selected</span>
@@ -5336,11 +5385,18 @@
     // ==========================================
     // STOCK WALLPAPERS STUDIO CONTROLLER
     // ==========================================
+    let stockFeaturedWallpapers = [];
+
     async function loadStockStudio() {
       try {
-        const res = await fetch('/api/stock/categories');
-        const data = await res.json();
+        const [catRes, featRes] = await Promise.all([
+          fetch('/api/stock/categories'),
+          fetch('/api/stock/featured')
+        ]);
+        const data = await catRes.json();
+        const featData = await featRes.json();
         stockCategoriesData = data.categories || [];
+        stockFeaturedWallpapers = featData.wallpapers || [];
         renderStockCategoryBar();
         await loadStockCategoryWallpapers(activeStockCategory);
       } catch (err) {
@@ -5371,26 +5427,65 @@
           <span class="chip-count">${cat.count}</span>
         `;
         bar.appendChild(chip);
+
+        if (cat.name === 'All') {
+          const featChip = document.createElement('div');
+          const isFeatActive = activeStockCategory === '__FEATURED__';
+          const featThumb = (stockFeaturedWallpapers[0] && (stockFeaturedWallpapers[0].localThumbUrl || stockFeaturedWallpapers[0].thumb)) || '';
+          featChip.className = `stock-cat-chip featured-chip ${isFeatActive ? 'active' : ''}`;
+          featChip.onclick = () => {
+            activeStockCategory = '__FEATURED__';
+            clearStockSelection();
+            renderStockCategoryBar();
+            loadStockCategoryWallpapers('__FEATURED__');
+          };
+          featChip.innerHTML = `
+            ${featThumb ? `<img src="${featThumb}" class="chip-thumb" alt="Featured">` : ''}
+            <span class="chip-name">🔥 Featured</span>
+            <span class="chip-count">${stockFeaturedWallpapers.length}</span>
+          `;
+          bar.appendChild(featChip);
+        }
       });
     }
 
     let currentStockWallpapers = [];
     async function loadStockCategoryWallpapers(catName) {
       activeStockCategory = catName;
+      const isFeaturedTab = catName === '__FEATURED__';
       try {
-        const res = await fetch(`/api/stock/category/${encodeURIComponent(catName)}`);
+        const res = await fetch(
+          isFeaturedTab
+            ? '/api/stock/featured'
+            : `/api/stock/category/${encodeURIComponent(catName)}`
+        );
         const data = await res.json();
+        if (isFeaturedTab) {
+          stockFeaturedWallpapers = data.wallpapers || [];
+        }
 
         const titleEl = document.getElementById('activeStockCategoryTitle');
         const badgeEl = document.getElementById('activeStockCategoryBadge');
+        const dropzoneEl = document.getElementById('stockDropzone');
         const dropzoneName = document.getElementById('stockDropzoneCatName');
         const deleteBtn = document.getElementById('btnDeleteStockCategory');
 
-        if (titleEl) titleEl.textContent = catName === 'All' ? 'All Wallpapers' : catName;
-        if (badgeEl) badgeEl.textContent = `${data.count} wallpapers`;
+        if (titleEl) {
+          titleEl.textContent = isFeaturedTab
+            ? 'Featured Wallpapers'
+            : (catName === 'All' ? 'All Wallpapers' : catName);
+        }
+        if (badgeEl) {
+          badgeEl.textContent = isFeaturedTab
+            ? `${data.count || 0} featured (recommend 8–12)`
+            : `${data.count} wallpapers`;
+        }
+        if (dropzoneEl) {
+          dropzoneEl.style.display = isFeaturedTab ? 'none' : '';
+        }
         if (dropzoneName) dropzoneName.textContent = catName === 'All' ? 'All Wallpapers' : catName;
         if (deleteBtn) {
-          deleteBtn.style.display = catName.toLowerCase() === 'all' ? 'none' : 'inline-flex';
+          deleteBtn.style.display = (isFeaturedTab || catName.toLowerCase() === 'all') ? 'none' : 'inline-flex';
         }
 
         const grid = document.getElementById('stockWallpaperGrid');
@@ -5401,7 +5496,9 @@
 
         if (currentStockWallpapers.length === 0) {
           grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-dim); padding: 4rem;">
-            No wallpapers in category "${catName}". Select wallpapers from "All Wallpapers" and click "Transfer to Category"!
+            ${isFeaturedTab
+              ? 'No featured wallpapers selected yet. Click the ✦ icon or select 8–12 wallpapers in "All Wallpapers" and click "Feature"!'
+              : `No wallpapers in category "${catName}". Select wallpapers from "All Wallpapers" and click "Transfer to Category"!`}
           </div>`;
           clearStockSelection();
           return;
@@ -5410,7 +5507,7 @@
         currentStockWallpapers.forEach((w, idx) => {
           const fn = w.filename || (w.url ? decodeURIComponent(w.url.split('/').pop().split('?')[0]) : `stock_${idx + 1}.webp`);
           const card = document.createElement('div');
-          card.className = 'wall-card' + (w.isCover ? ' is-cover' : '');
+          card.className = 'wall-card' + (w.isCover ? ' is-cover' : '') + (w.isFeatured ? ' is-featured' : '');
           card.draggable = true;
           card.id = `stock_wall_${fn.replace(/[^a-zA-Z0-9]/g, '_')}`;
           card.dataset.filename = fn;
@@ -5426,13 +5523,17 @@
               <img src="${localThumb}" alt="${w.name || fn}" loading="lazy" onerror="this.src='${localFull}'">
               <span class="wall-badge">#${idx + 1}</span>
               ${w.isCover ? '<span class="tile-cover-badge" style="background: rgba(6,182,212,0.9);">⭐ COVER</span>' : ''}
+              ${w.isFeatured ? `<span class="tile-featured-badge">🔥 FEATURED${w.featuredIndex ? ' #' + w.featuredIndex : ''}</span>` : ''}
               ${w.stockCategory && w.stockCategory.toLowerCase() !== 'all' ? `<span class="tile-cover-badge" style="left: 8px; right: auto; background: rgba(8,145,178,0.9);">${w.stockCategory}</span>` : ''}
               <div class="tile-drag-handle" title="Drag to reorder index">⠿ Drag</div>
               <div class="wall-card-check" onclick="event.stopPropagation(); toggleSelectStockWallpaper('${fn}')">
                 <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); toggleSelectStockWallpaper('${fn}')">
               </div>
               <div class="wall-card-actions" onclick="event.stopPropagation()">
-                <button class="icon-btn-round star-btn ${w.isCover ? 'active' : ''}" title="${w.isCover ? 'Current Category Cover' : 'Set as Category Cover'}" onclick="event.stopPropagation(); setStockCategoryCover('${catName}', '${fn}')">
+                <button class="icon-btn-round featured-btn ${w.isFeatured ? 'active' : ''}" title="${w.isFeatured ? 'Remove from Featured' : 'Add to Featured'}" onclick="event.stopPropagation(); toggleSingleStockFeatured('${fn}', ${!w.isFeatured})">
+                  ✦
+                </button>
+                <button class="icon-btn-round star-btn ${w.isCover ? 'active' : ''}" title="${w.isCover ? 'Current Category Cover' : 'Set as Category Cover'}" onclick="event.stopPropagation(); setStockCategoryCover('${isFeaturedTab ? (w.stockCategory || 'All') : catName}', '${fn}')">
                   ⭐
                 </button>
                 <button class="icon-btn-round" title="Copy Direct GitHub link" onclick="event.stopPropagation(); copyToClipboard('${cdnUrl}')">
@@ -5505,6 +5606,7 @@
       const cluster = document.getElementById('stockSelectionCluster');
       const text = document.getElementById('stockSelectedCountText');
       const transferCount = document.getElementById('stockTransferCount');
+      const featuredCount = document.getElementById('stockFeaturedCount');
       const bulkText = document.getElementById('btnStockBulkActionText');
       const btnAll = document.getElementById('btnSelectAllStockText');
 
@@ -5512,10 +5614,13 @@
         if (cluster) cluster.style.display = 'inline-flex';
         if (text) text.textContent = `${count} selected`;
         if (transferCount) transferCount.textContent = count;
+        if (featuredCount) featuredCount.textContent = count;
         if (bulkText) {
-          bulkText.textContent = (activeStockCategory.toLowerCase() === 'all')
-            ? `Delete Selected (${count})`
-            : `Remove from ${activeStockCategory} (${count})`;
+          bulkText.textContent = activeStockCategory === '__FEATURED__'
+            ? `Remove Featured (${count})`
+            : (activeStockCategory.toLowerCase() === 'all'
+              ? `Delete Selected (${count})`
+              : `Remove from ${activeStockCategory} (${count})`);
         }
       } else {
         if (cluster) cluster.style.display = 'none';
@@ -5611,6 +5716,10 @@
     async function handleStockBulkDeleteOrRemove() {
       const count = selectedStockWallpapers.size;
       if (count === 0) return;
+      if (activeStockCategory === '__FEATURED__') {
+        await handleStockBulkFeatured(false);
+        return;
+      }
       const isAll = activeStockCategory.toLowerCase() === 'all';
 
       if (isAll) {
@@ -5685,6 +5794,80 @@
         await loadStockStudio();
       } catch (err) {
         showToast('Failed to remove: ' + err.message, 'error');
+      }
+    }
+
+    async function toggleSingleStockFeatured(filename, featured) {
+      try {
+        const res = await fetch('/api/stock/featured/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename, featured })
+        });
+        const data = await res.json();
+        if (data.success) {
+          stockFeaturedWallpapers = data.wallpapers || [];
+          showToast(
+            featured
+              ? `Added ${filename} to Featured (${data.featuredCount} total)`
+              : `Removed ${filename} from Featured`,
+            'success'
+          );
+          renderStockCategoryBar();
+          await loadStockCategoryWallpapers(activeStockCategory);
+        } else {
+          showToast(data.error || 'Failed to update featured status', 'error');
+        }
+      } catch (err) {
+        showToast('Error updating featured wallpaper: ' + err.message, 'error');
+      }
+    }
+
+    async function handleStockBulkFeatured(featured) {
+      const filenames = Array.from(selectedStockWallpapers);
+      if (filenames.length === 0) return;
+      try {
+        const res = await fetch('/api/stock/featured/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filenames, featured })
+        });
+        const data = await res.json();
+        if (data.success) {
+          stockFeaturedWallpapers = data.wallpapers || [];
+          showToast(
+            featured
+              ? `Added ${filenames.length} wallpapers to Featured (${data.featuredCount} total)`
+              : `Removed ${filenames.length} wallpapers from Featured`,
+            'success'
+          );
+          clearStockSelection();
+          renderStockCategoryBar();
+          await loadStockCategoryWallpapers(activeStockCategory);
+        } else {
+          showToast(data.error || 'Failed to update featured selection', 'error');
+        }
+      } catch (err) {
+        showToast('Error updating featured selection: ' + err.message, 'error');
+      }
+    }
+
+    async function saveStockFeaturedReorder(filenames) {
+      try {
+        const res = await fetch('/api/stock/featured/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filenames })
+        });
+        const data = await res.json();
+        if (data.success) {
+          stockFeaturedWallpapers = data.wallpapers || [];
+          showToast('Saved Featured wallpapers order!', 'success');
+          renderStockCategoryBar();
+          await loadStockCategoryWallpapers('__FEATURED__');
+        }
+      } catch (err) {
+        showToast('Failed to save featured order', 'error');
       }
     }
 
@@ -5847,7 +6030,11 @@
           if (draggedCard) {
             draggedCard = null;
             const newOrder = Array.from(grid.querySelectorAll('.wall-card')).map(c => c.dataset.filename);
-            await saveStockWallpaperReorder(catName, newOrder);
+            if (catName === '__FEATURED__') {
+              await saveStockFeaturedReorder(newOrder);
+            } else {
+              await saveStockWallpaperReorder(catName, newOrder);
+            }
           }
         });
         card.addEventListener('dragover', (e) => {
