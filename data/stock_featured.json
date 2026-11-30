@@ -1,6 +1,6 @@
 {
-  "version": 204,
-  "count": 8,
+  "version": 205,
+  "count": 4,
   "wallpapers": [
     {
       "id": "Stock_iphone_1_d7469f",
@@ -65,70 +65,6 @@
       "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_2.jpg",
       "localThumbUrl": "/storage/images/Stock_thumb/oppo_2.jpg",
       "localUrl": "/storage/images/Stock/oppo_2.jpg"
-    },
-    {
-      "id": "Stock_iphone_3_fe3bd2",
-      "filename": "iphone_3.webp",
-      "category": "Stock",
-      "stockCategory": "iphone",
-      "name": "iphone_3",
-      "title": "iphone_3",
-      "index": 3,
-      "isCover": false,
-      "isFeatured": true,
-      "featuredIndex": 5,
-      "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_3.webp",
-      "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_3.webp",
-      "localThumbUrl": "/storage/images/Stock_thumb/iphone_3.webp",
-      "localUrl": "/storage/images/Stock/iphone_3.webp"
-    },
-    {
-      "id": "Stock_iphone_4_9b956a",
-      "filename": "iphone_4.jpeg",
-      "category": "Stock",
-      "stockCategory": "iphone",
-      "name": "iphone_4",
-      "title": "iphone_4",
-      "index": 4,
-      "isCover": false,
-      "isFeatured": true,
-      "featuredIndex": 6,
-      "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_4.jpeg",
-      "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_4.jpeg",
-      "localThumbUrl": "/storage/images/Stock_thumb/iphone_4.jpeg",
-      "localUrl": "/storage/images/Stock/iphone_4.jpeg"
-    },
-    {
-      "id": "Stock_oppo_3_91b7ca",
-      "filename": "oppo_3.jpg",
-      "category": "Stock",
-      "stockCategory": "Oppo",
-      "name": "oppo_3",
-      "title": "oppo_3",
-      "index": 58,
-      "isCover": false,
-      "isFeatured": true,
-      "featuredIndex": 7,
-      "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_3.jpg",
-      "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_3.jpg",
-      "localThumbUrl": "/storage/images/Stock_thumb/oppo_3.jpg",
-      "localUrl": "/storage/images/Stock/oppo_3.jpg"
-    },
-    {
-      "id": "Stock_oppo_4_dcd5b8",
-      "filename": "oppo_4.jpg",
-      "category": "Stock",
-      "stockCategory": "Oppo",
-      "name": "oppo_4",
-      "title": "oppo_4",
-      "index": 59,
-      "isCover": false,
-      "isFeatured": true,
-      "featuredIndex": 8,
-      "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_4.jpg",
-      "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_4.jpg",
-      "localThumbUrl": "/storage/images/Stock_thumb/oppo_4.jpg",
-      "localUrl": "/storage/images/Stock/oppo_4.jpg"
     }
   ]
 }

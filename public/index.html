@@ -56,14 +56,15 @@
       background: #10131a;
       border-bottom: 1px solid var(--border);
       min-height: 52px;
-      padding: 0.4rem 1.5rem;
+      padding: 0.4rem 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 40;
-      gap: 0.75rem;
+      gap: 0.65rem;
+      flex-wrap: wrap;
     }
 
     .brand-wrap {
@@ -1623,8 +1624,16 @@
       display: flex;
       gap: 0.65rem;
       overflow-x: auto;
-      padding: 0.5rem 0 1rem 0;
+      padding: 0.5rem 0 0.75rem 0;
       scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    }
+    .anime-cat-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+    .anime-cat-bar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
     }
 
     .anime-cat-chip {
@@ -1724,8 +1733,16 @@
       display: flex;
       gap: 0.65rem;
       overflow-x: auto;
-      padding: 0.5rem 0 1rem 0;
+      padding: 0.5rem 0 0.75rem 0;
       scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    }
+    .stock-cat-bar::-webkit-scrollbar {
+      height: 4px;
+    }
+    .stock-cat-bar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
     }
     .stock-cat-chip {
       background: var(--surface-1);
