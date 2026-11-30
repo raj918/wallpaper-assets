@@ -4,7 +4,7 @@
     {
       "name": "All",
       "index": 1,
-      "count": 199,
+      "count": 299,
       "coverFilename": "iphone_1.webp",
       "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
       "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
@@ -47,6 +47,22 @@
         "/storage/images/Stock_thumb/oppo_2.jpg",
         "/storage/images/Stock_thumb/oppo_3.jpg",
         "/storage/images/Stock_thumb/oppo_4.jpg"
+      ]
+    },
+    {
+      "name": "Google",
+      "index": 4,
+      "count": 100,
+      "coverFilename": "stock_145.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_145.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_145.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_145.webp",
+      "localCoverWallpaper": "/storage/images/Stock/stock_145.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/stock_145.webp",
+        "/storage/images/Stock_thumb/stock_146.webp",
+        "/storage/images/Stock_thumb/stock_147.webp",
+        "/storage/images/Stock_thumb/stock_148.webp"
       ]
     }
   ]
