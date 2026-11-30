@@ -758,16 +758,19 @@ async function execGitSync(message = 'Admin Panel: Updated wallpapers and catalo
   const remote = (cfg.git && cfg.git.remote) || 'origin';
   const branch = (cfg.git && cfg.git.branch) || 'main';
 
-  // 1. Guarantee both main catalog and dedicated anime catalog are freshly generated and in-sync
+  // 1. Guarantee main catalog, anime catalog, and stock catalog are freshly generated and in-sync
   regenerateJsonFiles();
+  regenerateStockJsonFiles();
 
-  // 2. Stage all catalog data files (main + anime) and image assets
+  // 2. Stage all catalog data files (main + anime + stock) and image assets
   await execGitCommand('git add -A data/ images/');
 
   // 3. Commit staged changes if any exist
   const status = await execGitCommand('git status --porcelain');
+  let committed = false;
   if (status) {
     await execGitCommand(`git commit -m "${message}"`);
+    committed = true;
   }
 
   // 4. Push to primary GitHub branch (origin main)
@@ -784,16 +787,27 @@ async function execGitSync(message = 'Admin Panel: Updated wallpapers and catalo
     // anime branch not present or not configured
   }
 
+  // Get current commit hash
+  let currentCommit = null;
+  try {
+    currentCommit = await execGitCommand('git rev-parse --short HEAD');
+  } catch (e) {}
+
   return {
     success: true,
-    message: 'Pushed both Main and Anime wallpapers to GitHub successfully!',
+    message: 'Published all catalogs (Vexawall, Anime, Stock) to GitHub successfully!',
     output: pushOutput,
+    commit: currentCommit,
+    committed,
+    remote,
+    branch,
     animeBranchPush,
     syncedCatalogs: {
       main: 'data/wallpapers.json',
       anime: ['data/anime_wallpapers.json', 'data/anime.json'],
-      categories: 'data/categories.json',
-      versions: ['data/version.json', 'data/anime_version.json']
+      stock: ['data/stock_wallpapers.json', 'data/stock.json'],
+      categories: ['data/categories.json', 'data/stock_categories.json'],
+      versions: ['data/version.json', 'data/anime_version.json', 'data/stock_version.json']
     }
   };
 }

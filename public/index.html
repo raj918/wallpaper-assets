@@ -2814,6 +2814,84 @@
     </div>
   </div>
 
+  <!-- Modal: Live GitHub Publishing & Cloud Sync Tracker -->
+  <div class="modal-overlay" id="modalGitPublish" style="backdrop-filter: blur(8px); background: rgba(5, 7, 12, 0.85); z-index: 9999;">
+    <div class="modal-dialog" style="max-width: 580px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9); background: #0f131d; border-radius: 12px; overflow: hidden;">
+      <div class="modal-head" style="border-bottom: 1px solid var(--border); padding: 1.1rem 1.4rem; background: #131724;">
+        <div style="display: flex; align-items: center; gap: 0.85rem;">
+          <div id="gitPublishIconWrap" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; flex-shrink: 0;">
+            <svg id="gitPublishSpin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="spin-anim"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span id="gitPublishCheck" style="display: none; font-size: 18px; color: #10b981; font-weight: bold; line-height: 1;">✓</span>
+          </div>
+          <div>
+            <h3 id="gitPublishTitle" style="font-size: 15px; font-weight: 700; color: #fff; margin: 0; line-height: 1.2;">Publishing to GitHub</h3>
+            <span id="gitPublishSubtitle" style="font-size: 11.5px; color: var(--text-muted);">Synchronizing assets and catalogs to remote branch</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span id="gitPublishBranchBadge" class="cat-pill" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 9px; border-radius: 5px; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);">origin/main</span>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 1.35rem 1.4rem; gap: 1.1rem;">
+        
+        <!-- Live Numbers: Percent & Stage -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 2px;">Sync Status</div>
+            <span id="gitPublishPercentNumber" style="font-size: 34px; font-weight: 800; font-family: var(--font-mono); letter-spacing: -0.02em; background: linear-gradient(135deg, #34d399 0%, #38bdf8 50%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0%</span>
+          </div>
+          <div style="text-align: right;">
+            <div id="gitPublishStepCount" style="font-size: 13.5px; font-weight: 600; color: #f8fafc;">Step 1 of 4</div>
+            <div id="gitPublishCommitBadge" style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">Preparing snapshot...</div>
+          </div>
+        </div>
+
+        <!-- Glowing Animated Progress Bar -->
+        <div style="height: 10px; width: 100%; background: #161c28; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); position: relative;">
+          <div id="gitPublishProgressBarFill" class="progress-bar-animated" style="height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1, #10b981); background-size: 300% 300%; border-radius: 999px; transition: width 0.3s ease-out; box-shadow: 0 0 14px rgba(16, 185, 129, 0.6);"></div>
+        </div>
+
+        <!-- Current Phase / Process State Line -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.95rem; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 8px;">
+          <div class="pulse-dot" id="gitPublishPhasePulse" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; flex-shrink: 0;"></div>
+          <div style="flex: 1; min-width: 0;">
+            <div id="gitPublishPhaseText" style="font-size: 12.5px; font-weight: 500; color: #f1f5f9; line-height: 1.35; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">Rebuilding catalogs & staging changes...</div>
+          </div>
+          <span id="gitPublishStatePill" style="font-size: 10px; font-family: var(--font-mono); color: #34d399; background: rgba(16, 185, 129, 0.12); padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.25); flex-shrink: 0;">Publishing</span>
+        </div>
+
+        <!-- Dynamic Event Log -->
+        <div>
+          <div style="margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em;">Git Execution Stream</span>
+            <span id="gitPublishDuration" style="font-size: 10.5px; color: var(--text-dim); font-family: var(--font-mono);">0.0s</span>
+          </div>
+          <div id="gitPublishEventLog" style="height: 130px; overflow-y: auto; background: #090b11; border: 1px solid var(--border); border-radius: 7px; padding: 0.7rem 0.85rem; font-family: var(--font-mono); font-size: 11px; line-height: 1.65; color: #94a3b8; display: flex; flex-direction: column; gap: 4px;">
+            <!-- Live events stream here -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-foot" style="border-top: 1px solid var(--border); padding: 0.9rem 1.4rem; justify-content: space-between; background: #131724;">
+        <span id="gitPublishNotice" style="font-size: 11.5px; color: var(--text-dim); display: flex; align-items: center; gap: 0.4rem;">
+          <span style="color: #34d399;">🌐</span> CDN Raw automation connected
+        </span>
+        <div style="display: flex; gap: 0.5rem;">
+          <a id="btnGitViewRepo" href="https://github.com/raj918/wallpaper-assets" target="_blank" class="btn btn-xs btn-outline" style="display: none; padding: 5px 12px; align-items: center; gap: 4px;">
+            <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            View on GitHub ↗
+          </a>
+          <button id="btnGitPublishClose" class="btn btn-xs" style="display: none;" onclick="closeModal('modalGitPublish')">
+            Close
+          </button>
+          <button id="btnGitPublishDone" class="btn btn-xs btn-primary" style="display: none; padding: 5px 16px; font-weight: 600; background: #059669; border-color: #047857;" onclick="closeModal('modalGitPublish')">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Tray -->
   <div class="toast-tray" id="toastTray"></div>
 
@@ -4628,33 +4706,201 @@
     }
 
     async function triggerGitPush() {
-      const btn = document.getElementById('btnPushGit');
-      btn.disabled = true;
-      btn.innerHTML = 'Pushing to GitHub...';
+      const modal = document.getElementById('modalGitPublish');
+      const iconWrap = document.getElementById('gitPublishIconWrap');
+      const spinIcon = document.getElementById('gitPublishSpin');
+      const checkIcon = document.getElementById('gitPublishCheck');
+      const percentEl = document.getElementById('gitPublishPercentNumber');
+      const stepCountEl = document.getElementById('gitPublishStepCount');
+      const commitBadge = document.getElementById('gitPublishCommitBadge');
+      const progressFill = document.getElementById('gitPublishProgressBarFill');
+      const phasePulse = document.getElementById('gitPublishPhasePulse');
+      const phaseText = document.getElementById('gitPublishPhaseText');
+      const statePill = document.getElementById('gitPublishStatePill');
+      const durationEl = document.getElementById('gitPublishDuration');
+      const eventLog = document.getElementById('gitPublishEventLog');
+      const btnViewRepo = document.getElementById('btnGitViewRepo');
+      const btnDone = document.getElementById('btnGitPublishDone');
+      const btnClose = document.getElementById('btnGitPublishClose');
+      const headerBtn = document.getElementById('btnPushGit');
+
+      if (headerBtn) {
+        headerBtn.disabled = true;
+      }
+
+      // Reset modal UI
+      if (spinIcon) spinIcon.style.display = 'block';
+      if (checkIcon) checkIcon.style.display = 'none';
+      if (iconWrap) {
+        iconWrap.style.background = 'rgba(16, 185, 129, 0.15)';
+        iconWrap.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+        iconWrap.style.color = '#34d399';
+      }
+
+      if (percentEl) percentEl.textContent = '15%';
+      if (stepCountEl) stepCountEl.textContent = 'Step 1 of 4';
+      if (commitBadge) commitBadge.textContent = 'Analyzing workspace...';
+      if (progressFill) {
+        progressFill.style.width = '15%';
+        progressFill.style.background = 'linear-gradient(90deg, #10b981, #06b6d4, #6366f1, #10b981)';
+      }
+      if (phasePulse) {
+        phasePulse.style.background = '#10b981';
+        phasePulse.style.boxShadow = '0 0 8px #10b981';
+      }
+      if (phaseText) phaseText.textContent = 'Rebuilding and validating catalogs...';
+      if (statePill) {
+        statePill.textContent = 'Publishing';
+        statePill.style.color = '#34d399';
+        statePill.style.borderColor = 'rgba(16, 185, 129, 0.25)';
+      }
+
+      if (btnViewRepo) btnViewRepo.style.display = 'none';
+      if (btnDone) btnDone.style.display = 'none';
+      if (btnClose) btnClose.style.display = 'none';
+      if (eventLog) eventLog.innerHTML = '';
+
+      const startTime = Date.now();
+      const timer = setInterval(() => {
+        if (durationEl) {
+          durationEl.textContent = ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+        }
+      }, 100);
+
+      function addLog(tagType, message) {
+        if (!eventLog) return;
+        const line = document.createElement('div');
+        line.className = 'event-log-line';
+        let tagHtml = '';
+        if (tagType === 'success') tagHtml = '<span class="tag-success">✓</span>';
+        else if (tagType === 'info') tagHtml = '<span class="tag-info">•</span>';
+        else if (tagType === 'warn') tagHtml = '<span class="tag-warn">⚠</span>';
+        else if (tagType === 'error') tagHtml = '<span class="tag-error">✕</span>';
+
+        const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        line.innerHTML = `${tagHtml} <span style="color: #64748b; font-size: 10px;">[${time}]</span> <span>${message}</span>`;
+        eventLog.appendChild(line);
+        eventLog.scrollTop = eventLog.scrollHeight;
+      }
+
+      openModal('modalGitPublish');
+      addLog('info', 'Started GitHub publishing process.');
+      addLog('info', 'Rebuilding Vexawall, AnimeWall, and StockWall JSON catalogs...');
+
+      // Progressive stage updates
+      const stageTimer1 = setTimeout(() => {
+        if (progressFill) progressFill.style.width = '35%';
+        if (percentEl) percentEl.textContent = '35%';
+        if (stepCountEl) stepCountEl.textContent = 'Step 2 of 4';
+        if (phaseText) phaseText.textContent = 'Staging modified assets & catalogs (git add)...';
+        addLog('info', 'Staging modified assets in images/ and catalogs in data/...');
+      }, 600);
+
+      const stageTimer2 = setTimeout(() => {
+        if (progressFill) progressFill.style.width = '65%';
+        if (percentEl) percentEl.textContent = '65%';
+        if (stepCountEl) stepCountEl.textContent = 'Step 3 of 4';
+        if (phaseText) phaseText.textContent = 'Creating Git commit & opening remote connection...';
+        addLog('info', 'Creating commit snapshot with latest timestamp & version...');
+      }, 1400);
+
+      const stageTimer3 = setTimeout(() => {
+        if (progressFill) progressFill.style.width = '85%';
+        if (percentEl) percentEl.textContent = '85%';
+        if (stepCountEl) stepCountEl.textContent = 'Step 4 of 4';
+        if (phaseText) phaseText.textContent = 'Pushing objects to GitHub origin/main...';
+        addLog('info', 'Streaming compressed objects to GitHub remote (origin/main)...');
+      }, 2400);
 
       try {
         const res = await fetch('/api/git-sync', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: 'Wallpaper Studio: Synced wallpapers & catalog' })
+          body: JSON.stringify({ message: 'Wallpaper Studio: Synced wallpapers & catalogs' })
         });
+
+        clearTimeout(stageTimer1);
+        clearTimeout(stageTimer2);
+        clearTimeout(stageTimer3);
+        clearInterval(timer);
+
         const data = await res.json();
+
         if (data.success) {
-          showToast('Pushed to GitHub origin main! (Main & Anime catalogs synced)');
+          if (progressFill) progressFill.style.width = '100%';
+          if (percentEl) percentEl.textContent = '100%';
+          if (stepCountEl) stepCountEl.textContent = 'Completed';
+          if (spinIcon) spinIcon.style.display = 'none';
+          if (checkIcon) checkIcon.style.display = 'block';
+
+          const commitHash = data.result && data.result.commit ? data.result.commit : 'head';
+          if (commitBadge) commitBadge.textContent = `Commit: ${commitHash}`;
+
+          if (phasePulse) {
+            phasePulse.style.background = '#10b981';
+            phasePulse.style.boxShadow = '0 0 10px #10b981';
+          }
+          if (phaseText) phaseText.textContent = 'Successfully published to GitHub origin/main!';
+          if (statePill) {
+            statePill.textContent = 'Live';
+            statePill.style.color = '#10b981';
+          }
+
+          addLog('success', `Remote confirmed: pushed to ${data.result && data.result.remote ? data.result.remote : 'origin'} / ${data.result && data.result.branch ? data.result.branch : 'main'}`);
+          addLog('success', `Commit ID: ${commitHash} (${data.result && data.result.committed ? 'New changes committed' : 'Already up to date'})`);
+          addLog('success', '🎉 All catalogs live on GitHub Raw & accessible worldwide!');
+
+          if (btnViewRepo) btnViewRepo.style.display = 'inline-flex';
+          if (btnDone) btnDone.style.display = 'inline-block';
+
+          showToast('Published to GitHub origin/main successfully!', 'success');
           updateGitStatus();
+
+          // Auto-close after 3.5 seconds if modal is untouched
+          setTimeout(() => {
+            if (modal && modal.classList.contains('active')) {
+              closeModal('modalGitPublish');
+            }
+          }, 3500);
+
         } else {
-          showToast(data.error || 'Git push failed', 'error');
+          throw new Error(data.error || 'Server reported Git push error');
         }
+
       } catch (err) {
-        showToast('Git push failed', 'error');
+        clearTimeout(stageTimer1);
+        clearTimeout(stageTimer2);
+        clearTimeout(stageTimer3);
+        clearInterval(timer);
+
+        if (progressFill) {
+          progressFill.style.width = '100%';
+          progressFill.style.background = '#ef4444';
+          progressFill.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.6)';
+        }
+        if (percentEl) percentEl.textContent = 'Error';
+        if (stepCountEl) stepCountEl.textContent = 'Halted';
+        if (spinIcon) spinIcon.style.display = 'none';
+
+        if (phasePulse) {
+          phasePulse.style.background = '#ef4444';
+          phasePulse.style.boxShadow = '0 0 10px #ef4444';
+        }
+        if (phaseText) phaseText.textContent = `Push Failed: ${err.message}`;
+        if (statePill) {
+          statePill.textContent = 'Failed';
+          statePill.style.color = '#ef4444';
+          statePill.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+        }
+
+        addLog('error', `Git push error: ${err.message}`);
+        if (btnClose) btnClose.style.display = 'inline-block';
+        showToast(`Git push failed: ${err.message}`, 'error');
+
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = `
-          <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-          </svg>
-          Push to GitHub
-        `;
+        if (headerBtn) {
+          headerBtn.disabled = false;
+        }
       }
     }
 
