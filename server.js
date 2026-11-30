@@ -1457,16 +1457,25 @@ app.post('/api/anime/upload', upload.array('files', 500), async (req, res) => {
     }
 
     saveAnimeCategoryMapping(mapping);
-    const { versionData, animeCategoriesData } = regenerateJsonFiles();
 
-    // Auto-Push to GitHub if enabled
+    const skipRegen = req.body.skipRegen === 'true' || req.body.skipRegen === true;
+    let newVersion = null;
+    let categoriesList = null;
     let pushedToGit = false;
-    if (cfg.git && cfg.git.autoPush) {
-      try {
-        await execGitSync(`Admin: Uploaded ${processed.length} anime wallpapers to "${animeCategory}"`);
-        pushedToGit = true;
-      } catch (gitErr) {
-        console.warn('Auto-Push error:', gitErr.message);
+
+    if (!skipRegen) {
+      const { versionData, animeCategoriesData } = regenerateJsonFiles();
+      newVersion = versionData ? versionData.version : null;
+      categoriesList = animeCategoriesData ? animeCategoriesData.categories : null;
+
+      // Auto-Push to GitHub if enabled
+      if (cfg.git && cfg.git.autoPush) {
+        try {
+          await execGitSync(`Admin: Uploaded ${processed.length} anime wallpapers to "${animeCategory}"`);
+          pushedToGit = true;
+        } catch (gitErr) {
+          console.warn('Auto-Push error:', gitErr.message);
+        }
       }
     }
 
@@ -1475,9 +1484,10 @@ app.post('/api/anime/upload', upload.array('files', 500), async (req, res) => {
       category: animeCategory,
       count: processed.length,
       processed,
-      newVersion: versionData.version,
-      categories: animeCategoriesData.categories,
-      pushedToGit
+      newVersion,
+      categories: categoriesList,
+      pushedToGit,
+      skippedRegen: skipRegen
     });
   } catch (err) {
     console.error('Anime upload error:', err);
@@ -2048,15 +2058,24 @@ app.post('/api/stock/upload', upload.array('files', 500), async (req, res) => {
     }
 
     saveStockCategoryMapping(mapping);
-    const { versionData, stockCategoriesData } = regenerateStockJsonFiles();
 
+    const skipRegen = req.body.skipRegen === 'true' || req.body.skipRegen === true;
+    let newVersion = null;
+    let categoriesList = null;
     let pushedToGit = false;
-    if (cfg.git && cfg.git.autoPush) {
-      try {
-        await execGitSync(`Admin: Uploaded ${processed.length} stock wallpapers to "${stockCategory}"`);
-        pushedToGit = true;
-      } catch (gitErr) {
-        console.warn('Auto-Push error:', gitErr.message);
+
+    if (!skipRegen) {
+      const { versionData, stockCategoriesData } = regenerateStockJsonFiles();
+      newVersion = versionData ? versionData.version : null;
+      categoriesList = stockCategoriesData ? stockCategoriesData.categories : null;
+
+      if (cfg.git && cfg.git.autoPush) {
+        try {
+          await execGitSync(`Admin: Uploaded ${processed.length} stock wallpapers to "${stockCategory}"`);
+          pushedToGit = true;
+        } catch (gitErr) {
+          console.warn('Auto-Push error:', gitErr.message);
+        }
       }
     }
 
@@ -2064,9 +2083,11 @@ app.post('/api/stock/upload', upload.array('files', 500), async (req, res) => {
       success: true,
       category: stockCategory,
       count: processed.length,
-      newVersion: versionData.version,
-      categories: stockCategoriesData.categories,
-      pushedToGit
+      processed,
+      newVersion,
+      categories: categoriesList,
+      pushedToGit,
+      skippedRegen: skipRegen
     });
   } catch (err) {
     console.error('Stock upload error:', err);
@@ -2510,17 +2531,23 @@ app.post('/api/upload', upload.array('files', 500), async (req, res) => {
       });
     }
 
-    // Regenerate data/wallpapers.json and increment version
-    const { versionData } = regenerateJsonFiles();
-
-    // Auto-Push to GitHub if enabled
+    const skipRegen = req.body.skipRegen === 'true' || req.body.skipRegen === true;
+    let newVersion = null;
     let pushedToGit = false;
-    if (cfg.git && cfg.git.autoPush) {
-      try {
-        await execGitSync(`Admin: Uploaded ${processed.length} wallpapers to ${category}`);
-        pushedToGit = true;
-      } catch (gitErr) {
-        console.warn('Auto-Push error:', gitErr.message);
+
+    if (!skipRegen) {
+      // Regenerate data/wallpapers.json and increment version
+      const { versionData } = regenerateJsonFiles();
+      newVersion = versionData ? versionData.version : null;
+
+      // Auto-Push to GitHub if enabled
+      if (cfg.git && cfg.git.autoPush) {
+        try {
+          await execGitSync(`Admin: Uploaded ${processed.length} wallpapers to ${category}`);
+          pushedToGit = true;
+        } catch (gitErr) {
+          console.warn('Auto-Push error:', gitErr.message);
+        }
       }
     }
 
@@ -2529,8 +2556,9 @@ app.post('/api/upload', upload.array('files', 500), async (req, res) => {
       category,
       count: processed.length,
       processed,
-      newVersion: versionData.version,
-      pushedToGit
+      newVersion,
+      pushedToGit,
+      skippedRegen: skipRegen
     });
   } catch (err) {
     console.error('Upload error:', err);

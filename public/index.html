@@ -1053,6 +1053,60 @@
       to { opacity: 1; transform: scale(1); }
     }
 
+    @keyframes spinAnim {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-anim {
+      animation: spinAnim 1s linear infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+
+    @keyframes progressShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .progress-bar-animated {
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
+      background-size: 300% 300%;
+      animation: progressShimmer 2.5s ease infinite;
+    }
+
+    .event-log-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      word-break: break-all;
+    }
+    .event-log-line .tag-success {
+      color: #10b981;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .event-log-line .tag-info {
+      color: #60a5fa;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .event-log-line .tag-warn {
+      color: #f59e0b;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .event-log-line .tag-error {
+      color: #ef4444;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
     .modal-head {
       padding: 1rem 1.25rem;
       border-bottom: 1px solid var(--border);
@@ -2668,6 +2722,81 @@
     </div>
   </div>
 
+  <!-- Modal: Live Upload Progress & Process Tracker (Non-blocking Engine for All Studios) -->
+  <div class="modal-overlay" id="modalUploadProgress" style="backdrop-filter: blur(8px); background: rgba(5, 7, 12, 0.85); z-index: 9999;">
+    <div class="modal-dialog" style="max-width: 580px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9); background: #0f131d; border-radius: 12px; overflow: hidden;">
+      <div class="modal-head" style="border-bottom: 1px solid var(--border); padding: 1.1rem 1.4rem; background: #131724;">
+        <div style="display: flex; align-items: center; gap: 0.85rem;">
+          <div id="uploadProgressIconWrap" style="width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); color: #818cf8; flex-shrink: 0;">
+            <svg id="uploadProgressSpin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="spin-anim"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span id="uploadProgressCheck" style="display: none; font-size: 18px; color: #10b981; font-weight: bold; line-height: 1;">✓</span>
+          </div>
+          <div>
+            <h3 id="uploadProgressTitle" style="font-size: 15px; font-weight: 700; color: #fff; margin: 0; line-height: 1.2;">Uploading Wallpapers</h3>
+            <span id="uploadProgressSubtitle" style="font-size: 11.5px; color: var(--text-muted);">Non-blocking chunked upload stream</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span id="uploadStudioBadge" class="cat-pill" style="font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 9px; border-radius: 5px; background: rgba(99, 102, 241, 0.18); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3);">Vexawall</span>
+          <span id="uploadCategoryBadge" class="cat-pill" style="font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 5px; background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border);">iphone</span>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 1.35rem 1.4rem; gap: 1.1rem;">
+        
+        <!-- Live Numbers: Percent & File Counts -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 2px;">Overall Progress</div>
+            <span id="uploadPercentNumber" style="font-size: 34px; font-weight: 800; font-family: var(--font-mono); letter-spacing: -0.02em; background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">0%</span>
+          </div>
+          <div style="text-align: right;">
+            <div id="uploadFileCountStat" style="font-size: 13.5px; font-weight: 600; color: #f8fafc;">0 / 0 wallpapers</div>
+            <div id="uploadBytesStat" style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">0 MB / 0 MB</div>
+          </div>
+        </div>
+
+        <!-- Glowing Animated Progress Bar -->
+        <div style="height: 10px; width: 100%; background: #161c28; border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); position: relative;">
+          <div id="uploadProgressBarFill" class="progress-bar-animated" style="height: 100%; width: 0%; border-radius: 999px; transition: width 0.22s ease-out; box-shadow: 0 0 14px rgba(139, 92, 246, 0.6);"></div>
+        </div>
+
+        <!-- Current Phase / Process State Line -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.95rem; background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border); border-radius: 8px;">
+          <div class="pulse-dot" id="uploadPhasePulse" style="width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 8px #3b82f6; flex-shrink: 0;"></div>
+          <div style="flex: 1; min-width: 0;">
+            <div id="uploadPhaseText" style="font-size: 12.5px; font-weight: 500; color: #f1f5f9; line-height: 1.35; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">Preparing upload batches...</div>
+          </div>
+          <span id="uploadBatchCountPill" style="font-size: 10px; font-family: var(--font-mono); color: var(--text-muted); background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0;">Batch 0 / 0</span>
+        </div>
+
+        <!-- Dynamic Event Log -->
+        <div>
+          <div style="margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em;">Process Event Log</span>
+            <span id="uploadStatusLabel" style="font-size: 10.5px; color: #3b82f6;">Processing active</span>
+          </div>
+          <div id="uploadEventLog" style="height: 130px; overflow-y: auto; background: #090b11; border: 1px solid var(--border); border-radius: 7px; padding: 0.7rem 0.85rem; font-family: var(--font-mono); font-size: 11px; line-height: 1.65; color: #94a3b8; display: flex; flex-direction: column; gap: 4px;">
+            <!-- Live events stream here -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-foot" style="border-top: 1px solid var(--border); padding: 0.9rem 1.4rem; justify-content: space-between; background: #131724;">
+        <span id="uploadNoticeText" style="font-size: 11.5px; color: var(--text-dim); display: flex; align-items: center; gap: 0.4rem;">
+          <span style="color: #60a5fa;">⚡</span> Non-blocking upload stream active
+        </span>
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="btnUploadProgressCancel" class="btn btn-xs" style="display: none;" onclick="closeModal('modalUploadProgress')">
+            Close
+          </button>
+          <button id="btnUploadProgressDone" class="btn btn-xs btn-primary" style="display: none; padding: 5px 16px; font-weight: 600;" onclick="closeModal('modalUploadProgress')">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Tray -->
   <div class="toast-tray" id="toastTray"></div>
 
@@ -4054,7 +4183,288 @@
       });
     }
 
-    // Submit Upload Queue
+    /**
+     * Unified non-blocking upload manager with live event progress & real-time stage display
+     * Powers Vexawall Studio, AnimeWall Studio, and StockWall Studio without UI freezing.
+     */
+    async function executeStudioUpload({
+      studio,                 // 'Vexawall' | 'AnimeWall' | 'StockWall'
+      category,               // string e.g. 'iphone', 'Cyberpunk', etc.
+      files,                  // Array of File objects or FileList
+      preserveOriginalNames = false,
+      onProgress = null,
+      onComplete = null
+    }) {
+      const fileList = Array.from(files).filter(f => f && (f.type ? f.type.startsWith('image/') : true));
+      if (!fileList || fileList.length === 0) {
+        showToast('No valid images selected for upload', 'error');
+        return;
+      }
+
+      const totalFiles = fileList.length;
+      const totalBytes = fileList.reduce((acc, f) => acc + (f.size || 0), 0);
+
+      // Studio Styling Config
+      const studioConfigs = {
+        'Vexawall': {
+          badgeText: 'Vexawall Studio',
+          badgeBg: 'rgba(99, 102, 241, 0.18)',
+          badgeColor: '#818cf8',
+          badgeBorder: 'rgba(99, 102, 241, 0.3)',
+          iconColor: '#818cf8',
+          url: '/api/upload',
+          formKey: 'category'
+        },
+        'AnimeWall': {
+          badgeText: 'AnimeWall Studio',
+          badgeBg: 'rgba(236, 72, 153, 0.18)',
+          badgeColor: '#f472b6',
+          badgeBorder: 'rgba(236, 72, 153, 0.3)',
+          iconColor: '#f472b6',
+          url: '/api/anime/upload',
+          formKey: 'animeCategory'
+        },
+        'StockWall': {
+          badgeText: 'StockWall Studio',
+          badgeBg: 'rgba(6, 182, 212, 0.18)',
+          badgeColor: '#22d3ee',
+          badgeBorder: 'rgba(6, 182, 212, 0.3)',
+          iconColor: '#22d3ee',
+          url: '/api/stock/upload',
+          formKey: 'stockCategory'
+        }
+      };
+
+      const cfg = studioConfigs[studio] || studioConfigs['Vexawall'];
+
+      // Elements
+      const modal = document.getElementById('modalUploadProgress');
+      const studioBadge = document.getElementById('uploadStudioBadge');
+      const categoryBadge = document.getElementById('uploadCategoryBadge');
+      const subtitle = document.getElementById('uploadProgressSubtitle');
+      const percentEl = document.getElementById('uploadPercentNumber');
+      const fileCountEl = document.getElementById('uploadFileCountStat');
+      const bytesEl = document.getElementById('uploadBytesStat');
+      const progressFill = document.getElementById('uploadProgressBarFill');
+      const phasePulse = document.getElementById('uploadPhasePulse');
+      const phaseText = document.getElementById('uploadPhaseText');
+      const batchPill = document.getElementById('uploadBatchCountPill');
+      const statusLabel = document.getElementById('uploadStatusLabel');
+      const eventLog = document.getElementById('uploadEventLog');
+      const spinIcon = document.getElementById('uploadProgressSpin');
+      const checkIcon = document.getElementById('uploadProgressCheck');
+      const btnDone = document.getElementById('btnUploadProgressDone');
+      const btnCancel = document.getElementById('btnUploadProgressCancel');
+
+      // Initialize UI State
+      if (studioBadge) {
+        studioBadge.textContent = cfg.badgeText;
+        studioBadge.style.background = cfg.badgeBg;
+        studioBadge.style.color = cfg.badgeColor;
+        studioBadge.style.borderColor = cfg.badgeBorder;
+      }
+      if (categoryBadge) {
+        categoryBadge.textContent = category;
+      }
+      if (subtitle) {
+        subtitle.textContent = `Processing ${totalFiles} wallpapers securely (${formatBytes(totalBytes)})`;
+      }
+
+      if (percentEl) percentEl.textContent = '0%';
+      if (fileCountEl) fileCountEl.textContent = `0 / ${totalFiles} wallpapers`;
+      if (bytesEl) bytesEl.textContent = `0 B / ${formatBytes(totalBytes)}`;
+      if (progressFill) progressFill.style.width = '0%';
+
+      if (phasePulse) {
+        phasePulse.style.background = '#3b82f6';
+        phasePulse.style.boxShadow = '0 0 8px #3b82f6';
+      }
+      if (phaseText) phaseText.textContent = `Preparing payload batches for "${category}"...`;
+      if (batchPill) batchPill.textContent = 'Batch 0 / 0';
+      if (statusLabel) {
+        statusLabel.textContent = 'Uploading...';
+        statusLabel.style.color = '#3b82f6';
+      }
+
+      if (spinIcon) spinIcon.style.display = 'block';
+      if (checkIcon) checkIcon.style.display = 'none';
+      if (btnDone) btnDone.style.display = 'none';
+      if (btnCancel) btnCancel.style.display = 'none';
+
+      if (eventLog) eventLog.innerHTML = '';
+
+      function addLog(tagType, message) {
+        if (!eventLog) return;
+        const line = document.createElement('div');
+        line.className = 'event-log-line';
+        let tagHtml = '';
+        if (tagType === 'success') tagHtml = '<span class="tag-success">✓</span>';
+        else if (tagType === 'info') tagHtml = '<span class="tag-info">•</span>';
+        else if (tagType === 'warn') tagHtml = '<span class="tag-warn">⚠</span>';
+        else if (tagType === 'error') tagHtml = '<span class="tag-error">✕</span>';
+
+        const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        line.innerHTML = `${tagHtml} <span style="color: #64748b; font-size: 10px;">[${time}]</span> <span>${message}</span>`;
+        eventLog.appendChild(line);
+        eventLog.scrollTop = eventLog.scrollHeight;
+      }
+
+      addLog('info', `Queue initialized: ${totalFiles} files (${formatBytes(totalBytes)}) into [${category}]`);
+      openModal('modalUploadProgress');
+
+      // Chunk into batches (4 files per batch to prevent memory spikes & UI freeze)
+      const BATCH_SIZE = 4;
+      const batches = [];
+      for (let i = 0; i < fileList.length; i += BATCH_SIZE) {
+        batches.push(fileList.slice(i, i + BATCH_SIZE));
+      }
+
+      if (batchPill) batchPill.textContent = `Batch 1 / ${batches.length}`;
+
+      let completedFiles = 0;
+      let completedBytes = 0;
+
+      try {
+        for (let bIndex = 0; bIndex < batches.length; bIndex++) {
+          const currentBatch = batches[bIndex];
+          const isLastBatch = (bIndex === batches.length - 1);
+          const batchBytes = currentBatch.reduce((sum, f) => sum + (f.size || 0), 0);
+
+          if (batchPill) batchPill.textContent = `Batch ${bIndex + 1} / ${batches.length}`;
+          if (phaseText) phaseText.textContent = `Uploading Batch ${bIndex + 1} of ${batches.length} (${currentBatch.length} files)...`;
+          addLog('info', `Uploading batch ${bIndex + 1}/${batches.length} (${currentBatch.length} files, ${formatBytes(batchBytes)})...`);
+
+          const formData = new FormData();
+          formData.append(cfg.formKey, category);
+          formData.append('preserveOriginalNames', preserveOriginalNames ? 'true' : 'false');
+          if (!isLastBatch) {
+            formData.append('skipRegen', 'true');
+          }
+
+          for (const f of currentBatch) {
+            formData.append('files', f);
+          }
+
+          // XHR Upload with live byte streaming
+          const result = await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', cfg.url, true);
+
+            xhr.upload.onprogress = (e) => {
+              if (e.lengthComputable && totalBytes > 0) {
+                const currentLoaded = completedBytes + e.loaded;
+                const pct = Math.min(99, Math.round((currentLoaded / totalBytes) * 100));
+                if (progressFill) progressFill.style.width = `${pct}%`;
+                if (percentEl) percentEl.textContent = `${pct}%`;
+                if (bytesEl) bytesEl.textContent = `${formatBytes(currentLoaded)} / ${formatBytes(totalBytes)}`;
+                if (typeof onProgress === 'function') onProgress(pct);
+              }
+            };
+
+            xhr.upload.onload = () => {
+              if (phaseText) {
+                phaseText.textContent = isLastBatch
+                  ? `Generating 520px retina thumbnails & rebuilding catalog...`
+                  : `Generating retina thumbnails for Batch ${bIndex + 1}...`;
+              }
+            };
+
+            xhr.onload = () => {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                  const res = JSON.parse(xhr.responseText);
+                  if (res.success) {
+                    resolve(res);
+                  } else {
+                    reject(new Error(res.error || 'Server reported upload error'));
+                  }
+                } catch (err) {
+                  reject(new Error('Invalid response from server'));
+                }
+              } else {
+                reject(new Error(`Server error: HTTP ${xhr.status}`));
+              }
+            };
+
+            xhr.onerror = () => reject(new Error('Network error during upload'));
+            xhr.ontimeout = () => reject(new Error('Upload connection timed out'));
+
+            xhr.send(formData);
+          });
+
+          // Batch completed successfully
+          completedFiles += currentBatch.length;
+          completedBytes += batchBytes;
+
+          const batchPercent = Math.min(isLastBatch ? 100 : 98, Math.round((completedBytes / totalBytes) * 100));
+          if (progressFill) progressFill.style.width = `${batchPercent}%`;
+          if (percentEl) percentEl.textContent = `${batchPercent}%`;
+          if (fileCountEl) fileCountEl.textContent = `${completedFiles} / ${totalFiles} wallpapers`;
+          if (bytesEl) bytesEl.textContent = `${formatBytes(completedBytes)} / ${formatBytes(totalBytes)}`;
+          if (typeof onProgress === 'function') onProgress(batchPercent);
+
+          const savedNames = (result.processed || []).map(p => p.filename).slice(0, 3).join(', ');
+          const extraCount = (result.processed || []).length > 3 ? ` +${result.processed.length - 3} more` : '';
+          addLog('success', `Batch ${bIndex + 1} processed: [${savedNames}${extraCount}] (Thumbnails generated)`);
+        }
+
+        // Final completion state
+        if (progressFill) progressFill.style.width = '100%';
+        if (percentEl) percentEl.textContent = '100%';
+        if (spinIcon) spinIcon.style.display = 'none';
+        if (checkIcon) checkIcon.style.display = 'block';
+
+        if (phasePulse) {
+          phasePulse.style.background = '#10b981';
+          phasePulse.style.boxShadow = '0 0 10px #10b981';
+        }
+        if (phaseText) phaseText.textContent = `All ${totalFiles} wallpapers uploaded & catalog updated!`;
+        if (statusLabel) {
+          statusLabel.textContent = 'Completed';
+          statusLabel.style.color = '#10b981';
+        }
+
+        addLog('success', `Catalogs & versions synchronized cleanly.`);
+        addLog('success', `🎉 Upload finished successfully! Added ${totalFiles} wallpapers into "${category}".`);
+
+        if (btnDone) btnDone.style.display = 'inline-block';
+        showToast(`Successfully uploaded ${totalFiles} wallpapers into "${category}"!`, 'success');
+
+        if (typeof onComplete === 'function') {
+          try {
+            await onComplete();
+          } catch (e) {
+            console.error('onComplete callback error:', e);
+          }
+        }
+
+        // Auto close after 2.5 seconds if modal is still open
+        setTimeout(() => {
+          if (modal && modal.classList.contains('active')) {
+            closeModal('modalUploadProgress');
+          }
+        }, 2500);
+
+      } catch (err) {
+        console.error('executeStudioUpload error:', err);
+        if (phasePulse) {
+          phasePulse.style.background = '#ef4444';
+          phasePulse.style.boxShadow = '0 0 10px #ef4444';
+        }
+        if (phaseText) phaseText.textContent = `Failed: ${err.message}`;
+        if (statusLabel) {
+          statusLabel.textContent = 'Error';
+          statusLabel.style.color = '#ef4444';
+        }
+        if (spinIcon) spinIcon.style.display = 'none';
+
+        addLog('error', `Upload error: ${err.message}`);
+        if (btnCancel) btnCancel.style.display = 'inline-block';
+        showToast(`Upload failed: ${err.message}`, 'error');
+      }
+    }
+
+    // Submit Upload Queue (Vexawall Studio)
     async function submitUploadQueue() {
       if (selectedFiles.length === 0 || isUploading) return;
       isUploading = true;
@@ -4065,45 +4475,35 @@
 
       btn.disabled = true;
       btn.textContent = 'Uploading...';
-      progressBg.style.display = 'block';
-      progressFill.style.width = '30%';
+      if (progressBg) progressBg.style.display = 'block';
+      if (progressFill) progressFill.style.width = '10%';
 
-      const formData = new FormData();
-      formData.append('category', activeCategory);
-      formData.append('preserveOriginalNames', document.getElementById('chkPreserveNames').checked);
+      const filesToUpload = [...selectedFiles];
+      const preserveNames = document.getElementById('chkPreserveNames').checked;
 
-      selectedFiles.forEach(file => {
-        formData.append('files', file);
-      });
-
-      try {
-        progressFill.style.width = '70%';
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-
-        progressFill.style.width = '100%';
-
-        if (data.success) {
-          showToast(`Successfully uploaded ${data.count} wallpapers!`);
+      await executeStudioUpload({
+        studio: 'Vexawall',
+        category: activeCategory,
+        files: filesToUpload,
+        preserveOriginalNames: preserveNames,
+        onProgress: (pct) => {
+          if (progressFill) progressFill.style.width = `${pct}%`;
+        },
+        onComplete: async () => {
           selectedFiles = [];
           updateTrayUI();
-          loadCategoryDetail(activeCategory);
+          await loadCategoryDetail(activeCategory);
           updateGitStatus();
-        } else {
-          showToast(data.error || 'Upload failed', 'error');
         }
-      } catch (err) {
-        showToast('Network upload error', 'error');
-      } finally {
-        isUploading = false;
-        btn.disabled = false;
-        btn.textContent = 'Upload All Now';
+      });
+
+      isUploading = false;
+      btn.disabled = false;
+      btn.textContent = 'Upload All Now';
+      if (progressBg) {
         setTimeout(() => {
           progressBg.style.display = 'none';
-          progressFill.style.width = '0%';
+          if (progressFill) progressFill.style.width = '0%';
         }, 500);
       }
     }
@@ -4907,31 +5307,19 @@
       const files = event.target.files;
       if (!files || files.length === 0) return;
 
-      const formData = new FormData();
-      formData.append('animeCategory', activeAnimeCategory);
-      for (const file of files) {
-        formData.append('files', file);
-      }
+      const filesToUpload = Array.from(files);
+      event.target.value = '';
 
-      showToast(`Uploading ${files.length} wallpapers...`, 'info');
-      try {
-        const res = await fetch('/api/anime/upload', {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(`Uploaded ${data.count} wallpapers into "${activeAnimeCategory}"!`);
+      await executeStudioUpload({
+        studio: 'AnimeWall',
+        category: activeAnimeCategory,
+        files: filesToUpload,
+        preserveOriginalNames: false,
+        onComplete: async () => {
           await loadAnimeStudio();
           updateGitStatus();
-        } else {
-          showToast(data.error || 'Upload failed', 'error');
         }
-      } catch (err) {
-        showToast('Upload error', 'error');
-      } finally {
-        event.target.value = '';
-      }
+      });
     }
 
     // Anime Grid Size Toggle
@@ -5991,29 +6379,21 @@
     }
 
     async function handleStockFileUpload(files) {
-      if (!files || files.length === 0) return;
-      const formData = new FormData();
-      formData.append('stockCategory', activeStockCategory);
-      for (let i = 0; i < files.length; i++) {
-        formData.append('files', files[i]);
-      }
+      if (!files || !files.length) return;
+      const filesToUpload = Array.from(files);
+      const stockInput = document.getElementById('stockFileInput');
+      if (stockInput) stockInput.value = '';
 
-      showToast(`Uploading ${files.length} stock wallpapers into "${activeStockCategory}"...`, 'info');
-      try {
-        const res = await fetch('/api/stock/upload', {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(`Uploaded ${data.count} wallpapers successfully!`, 'success');
+      await executeStudioUpload({
+        studio: 'StockWall',
+        category: activeStockCategory,
+        files: filesToUpload,
+        preserveOriginalNames: false,
+        onComplete: async () => {
           await loadStockStudio();
-        } else {
-          showToast(data.error || 'Upload failed', 'error');
+          updateGitStatus();
         }
-      } catch (err) {
-        showToast('Error uploading stock wallpapers', 'error');
-      }
+      });
     }
 
     // Drag-and-drop handler for Stock Wallpapers Grid
@@ -6047,8 +6427,74 @@
       });
     }
 
+    function setupStudioDropzones() {
+      // Anime Dropzone Drag & Drop
+      const aDrop = document.getElementById('animeDropzone');
+      if (aDrop) {
+        ['dragenter', 'dragover'].forEach(name => {
+          aDrop.addEventListener(name, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            aDrop.style.borderColor = '#ec4899';
+            aDrop.style.background = 'rgba(236, 72, 153, 0.08)';
+          });
+        });
+        ['dragleave', 'drop'].forEach(name => {
+          aDrop.addEventListener(name, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            aDrop.style.borderColor = '';
+            aDrop.style.background = '';
+          });
+        });
+        aDrop.addEventListener('drop', (e) => {
+          const files = Array.from(e.dataTransfer.files).filter(f => f.type && f.type.startsWith('image/'));
+          if (files.length > 0) {
+            executeStudioUpload({
+              studio: 'AnimeWall',
+              category: activeAnimeCategory,
+              files,
+              preserveOriginalNames: false,
+              onComplete: async () => {
+                await loadAnimeStudio();
+                updateGitStatus();
+              }
+            });
+          }
+        });
+      }
+
+      // Stock Dropzone Drag & Drop
+      const sDrop = document.getElementById('stockDropzone');
+      if (sDrop) {
+        ['dragenter', 'dragover'].forEach(name => {
+          sDrop.addEventListener(name, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            sDrop.style.borderColor = '#06b6d4';
+            sDrop.style.background = 'rgba(6, 182, 212, 0.08)';
+          });
+        });
+        ['dragleave', 'drop'].forEach(name => {
+          sDrop.addEventListener(name, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            sDrop.style.borderColor = '';
+            sDrop.style.background = '';
+          });
+        });
+        sDrop.addEventListener('drop', (e) => {
+          const files = Array.from(e.dataTransfer.files).filter(f => f.type && f.type.startsWith('image/'));
+          if (files.length > 0) {
+            handleStockFileUpload(files);
+          }
+        });
+      }
+    }
+
     // Init on page load
     window.addEventListener('DOMContentLoaded', () => {
+      setupStudioDropzones();
       const savedWs = localStorage.getItem('currentWorkspace');
       if (savedWs === 'anime') {
         closeModal('modalWorkspaceSelect');
