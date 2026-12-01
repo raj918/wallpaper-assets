@@ -1,5 +1,5 @@
 {
-  "version": 209,
+  "version": 212,
   "categories": [
     {
       "name": "Anime",
@@ -165,16 +165,16 @@
       "name": "nature",
       "index": 11,
       "count": 467,
-      "coverFilename": "1.jpg",
-      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/nature_thumb/1.jpg",
-      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/nature/1.jpg",
-      "localCoverThumbnail": "/storage/images/nature_thumb/1.jpg",
-      "localCoverWallpaper": "/storage/images/nature/1.jpg",
+      "coverFilename": "nature_1.jpg",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/nature_thumb/nature_1.jpg",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/nature/nature_1.jpg",
+      "localCoverThumbnail": "/storage/images/nature_thumb/nature_1.jpg",
+      "localCoverWallpaper": "/storage/images/nature/nature_1.jpg",
       "previews": [
-        "/storage/images/nature_thumb/1.jpg",
-        "/storage/images/nature_thumb/2.jpg",
-        "/storage/images/nature_thumb/3.jpg",
-        "/storage/images/nature_thumb/4.jpg"
+        "/storage/images/nature_thumb/nature_1.jpg",
+        "/storage/images/nature_thumb/nature_2.jpg",
+        "/storage/images/nature_thumb/nature_3.jpg",
+        "/storage/images/nature_thumb/nature_4.jpg"
       ]
     },
     {
@@ -269,7 +269,7 @@
     "iphone": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/iphone_thumb/iphone_1.webp",
     "animal": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/animal_thumb/animal_1.webp",
     "material": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/material_thumb/1.jpg",
-    "nature": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/nature_thumb/1.jpg",
+    "nature": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/nature_thumb/nature_1.jpg",
     "new added": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/new%20added_thumb/new%20added_1.jpeg",
     "Oppo": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Oppo_thumb/oppo_1.webp",
     "space": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/space_thumb/space_1.jpg",
