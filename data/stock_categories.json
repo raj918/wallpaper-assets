@@ -1,5 +1,5 @@
 {
-  "version": 215,
+  "version": 216,
   "categories": [
     {
       "name": "All",
@@ -82,24 +82,8 @@
       ]
     },
     {
-      "name": "iQOO",
-      "index": 6,
-      "count": 24,
-      "coverFilename": "stock_631.webp",
-      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_631.webp",
-      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_631.webp",
-      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_631.webp",
-      "localCoverWallpaper": "/storage/images/Stock/stock_631.webp",
-      "previews": [
-        "/storage/images/Stock_thumb/stock_631.webp",
-        "/storage/images/Stock_thumb/stock_632.webp",
-        "/storage/images/Stock_thumb/stock_633.webp",
-        "/storage/images/Stock_thumb/stock_634.webp"
-      ]
-    },
-    {
       "name": "Nothing",
-      "index": 7,
+      "index": 6,
       "count": 79,
       "coverFilename": "stock_655.webp",
       "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_655.webp",
@@ -115,7 +99,7 @@
     },
     {
       "name": "OnePlus",
-      "index": 8,
+      "index": 7,
       "count": 279,
       "coverFilename": "stock_734.png",
       "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_734.png",
