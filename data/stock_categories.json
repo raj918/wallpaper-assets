@@ -1,10 +1,10 @@
 {
-  "version": 214,
+  "version": 215,
   "categories": [
     {
       "name": "All",
       "index": 1,
-      "count": 685,
+      "count": 1067,
       "coverFilename": "iphone_1.webp",
       "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/iphone_1.webp",
       "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/iphone_1.webp",
@@ -79,6 +79,54 @@
         "/storage/images/Stock_thumb/stock_246.webp",
         "/storage/images/Stock_thumb/stock_247.webp",
         "/storage/images/Stock_thumb/stock_248.webp"
+      ]
+    },
+    {
+      "name": "iQOO",
+      "index": 6,
+      "count": 24,
+      "coverFilename": "stock_631.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_631.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_631.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_631.webp",
+      "localCoverWallpaper": "/storage/images/Stock/stock_631.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/stock_631.webp",
+        "/storage/images/Stock_thumb/stock_632.webp",
+        "/storage/images/Stock_thumb/stock_633.webp",
+        "/storage/images/Stock_thumb/stock_634.webp"
+      ]
+    },
+    {
+      "name": "Nothing",
+      "index": 7,
+      "count": 79,
+      "coverFilename": "stock_655.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_655.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_655.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_655.webp",
+      "localCoverWallpaper": "/storage/images/Stock/stock_655.webp",
+      "previews": [
+        "/storage/images/Stock_thumb/stock_655.webp",
+        "/storage/images/Stock_thumb/stock_656.webp",
+        "/storage/images/Stock_thumb/stock_657.webp",
+        "/storage/images/Stock_thumb/stock_658.webp"
+      ]
+    },
+    {
+      "name": "OnePlus",
+      "index": 8,
+      "count": 279,
+      "coverFilename": "stock_734.png",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_734.png",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_734.png",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_734.png",
+      "localCoverWallpaper": "/storage/images/Stock/stock_734.png",
+      "previews": [
+        "/storage/images/Stock_thumb/stock_734.png",
+        "/storage/images/Stock_thumb/stock_735.png",
+        "/storage/images/Stock_thumb/stock_736.webp",
+        "/storage/images/Stock_thumb/stock_737.webp"
       ]
     }
   ]
