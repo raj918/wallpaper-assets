@@ -1087,9 +1087,11 @@
     "OnePlus": "stock_734.png"
   },
   "featured": [
-    "iphone_1.webp",
+    "stock_476.jpg",
+    "stock_752.webp",
     "iphone_2.webp",
     "oppo_1.webp",
+    "iphone_1.webp",
     "oppo_2.jpg"
   ],
   "categoryOrders": {}
