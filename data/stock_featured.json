@@ -1,5 +1,5 @@
 {
-  "version": 217,
+  "version": 218,
   "count": 6,
   "wallpapers": [
     {
@@ -58,11 +58,11 @@
       "name": "oppo_1",
       "title": "oppo_1",
       "index": 56,
-      "isCover": true,
+      "isCover": false,
       "isFeatured": true,
       "featuredIndex": 4,
       "url": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_1.webp",
-      "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_1.webp?cover=true",
+      "thumb": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_1.webp",
       "localThumbUrl": "/storage/images/Stock_thumb/oppo_1.webp",
       "localUrl": "/storage/images/Stock/oppo_1.webp"
     },

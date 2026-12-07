@@ -1,5 +1,5 @@
 {
-  "version": 217,
+  "version": 218,
   "categories": [
     {
       "name": "All",
@@ -37,15 +37,15 @@
       "name": "Oppo",
       "index": 3,
       "count": 144,
-      "coverFilename": "oppo_1.webp",
-      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_1.webp",
-      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_1.webp",
-      "localCoverThumbnail": "/storage/images/Stock_thumb/oppo_1.webp",
-      "localCoverWallpaper": "/storage/images/Stock/oppo_1.webp",
+      "coverFilename": "oppo_3.jpg",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/oppo_3.jpg",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/oppo_3.jpg",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/oppo_3.jpg",
+      "localCoverWallpaper": "/storage/images/Stock/oppo_3.jpg",
       "previews": [
+        "/storage/images/Stock_thumb/oppo_3.jpg",
         "/storage/images/Stock_thumb/oppo_1.webp",
         "/storage/images/Stock_thumb/oppo_2.jpg",
-        "/storage/images/Stock_thumb/oppo_3.jpg",
         "/storage/images/Stock_thumb/oppo_4.jpg"
       ]
     },
@@ -53,16 +53,16 @@
       "name": "Google",
       "index": 4,
       "count": 100,
-      "coverFilename": "stock_145.webp",
-      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_145.webp",
-      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_145.webp",
-      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_145.webp",
-      "localCoverWallpaper": "/storage/images/Stock/stock_145.webp",
+      "coverFilename": "stock_209.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_209.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_209.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_209.webp",
+      "localCoverWallpaper": "/storage/images/Stock/stock_209.webp",
       "previews": [
+        "/storage/images/Stock_thumb/stock_209.webp",
         "/storage/images/Stock_thumb/stock_145.webp",
         "/storage/images/Stock_thumb/stock_146.webp",
-        "/storage/images/Stock_thumb/stock_147.webp",
-        "/storage/images/Stock_thumb/stock_148.webp"
+        "/storage/images/Stock_thumb/stock_147.webp"
       ]
     },
     {
@@ -85,16 +85,16 @@
       "name": "Nothing",
       "index": 6,
       "count": 79,
-      "coverFilename": "stock_655.webp",
-      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_655.webp",
-      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_655.webp",
-      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_655.webp",
-      "localCoverWallpaper": "/storage/images/Stock/stock_655.webp",
+      "coverFilename": "stock_721.webp",
+      "coverThumbnail": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock_thumb/stock_721.webp",
+      "coverWallpaper": "https://raw.githubusercontent.com/raj918/wallpaper-assets/main/images/Stock/stock_721.webp",
+      "localCoverThumbnail": "/storage/images/Stock_thumb/stock_721.webp",
+      "localCoverWallpaper": "/storage/images/Stock/stock_721.webp",
       "previews": [
+        "/storage/images/Stock_thumb/stock_721.webp",
         "/storage/images/Stock_thumb/stock_655.webp",
         "/storage/images/Stock_thumb/stock_656.webp",
-        "/storage/images/Stock_thumb/stock_657.webp",
-        "/storage/images/Stock_thumb/stock_658.webp"
+        "/storage/images/Stock_thumb/stock_657.webp"
       ]
     },
     {
